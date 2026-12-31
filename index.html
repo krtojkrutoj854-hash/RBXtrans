@@ -459,7 +459,15 @@
                 reject_preset_2: 'Неправильний бортовий номер / місто',
                 reject_preset_3: 'Завал горизонту',
                 reject_preset_4: 'Дублікат',
-                reject_preset_5: 'Сторонній об’єкт'
+                reject_preset_5: 'Сторонній об’єкт',
+                btn_add_company: 'Додати підприємство',
+                opt_select_company: '— Оберіть підприємство —',
+                modal_add_company: 'Додати підприємство',
+                modal_edit_company: 'Редагувати підприємство',
+                label_company_name: 'Назва (АТП / депо)',
+                toast_company_need_name: 'Вкажіть назву підприємства',
+                toast_company_updated: 'Підприємство оновлено',
+                toast_company_added: 'Підприємство додано'
             },
             ru: {
                 page_title: 'RBXtrans — База подвижного состава и фотогалерея',
@@ -647,7 +655,15 @@
                 reject_preset_2: 'Неправильный бортовой номер / город',
                 reject_preset_3: 'Завал горизонта',
                 reject_preset_4: 'Дубликат',
-                reject_preset_5: 'Посторонний объект'
+                reject_preset_5: 'Посторонний объект',
+                btn_add_company: 'Добавить предприятие',
+                opt_select_company: '— Выберите предприятие —',
+                modal_add_company: 'Добавить предприятие',
+                modal_edit_company: 'Редактировать предприятие',
+                label_company_name: 'Название (АТП / депо)',
+                toast_company_need_name: 'Укажите название предприятия',
+                toast_company_updated: 'Предприятие обновлено',
+                toast_company_added: 'Предприятие добавлено'
             },
             en: {
                 page_title: 'RBXtrans — Fleet Database & Photo Gallery',
@@ -835,7 +851,15 @@
                 reject_preset_2: 'Wrong fleet number / city',
                 reject_preset_3: 'Tilted horizon',
                 reject_preset_4: 'Duplicate',
-                reject_preset_5: 'Unwanted object'
+                reject_preset_5: 'Unwanted object',
+                btn_add_company: 'Add operator',
+                opt_select_company: '— Select operator —',
+                modal_add_company: 'Add Operator',
+                modal_edit_company: 'Edit Operator',
+                label_company_name: 'Name (Operator / depot)',
+                toast_company_need_name: 'Enter operator name',
+                toast_company_updated: 'Operator updated',
+                toast_company_added: 'Operator added'
             },
             pl: {
                 page_title: 'RBXtrans — Baza taboru i galeria zdjęć',
@@ -1023,7 +1047,15 @@
                 reject_preset_2: 'Zły numer taborowy / miasto',
                 reject_preset_3: 'Krzywy horyzont',
                 reject_preset_4: 'Duplikat',
-                reject_preset_5: 'Niepożądany obiekt'
+                reject_preset_5: 'Niepożądany obiekt',
+                btn_add_company: 'Dodaj przedsiębiorstwo',
+                opt_select_company: '— Wybierz przedsiębiorstwo —',
+                modal_add_company: 'Dodaj przedsiębiorstwo',
+                modal_edit_company: 'Edytuj przedsiębiorstwo',
+                label_company_name: 'Nazwa (Przedsiębiorstwo / zajezdnia)',
+                toast_company_need_name: 'Podaj nazwę przedsiębiorstwa',
+                toast_company_updated: 'Przedsiębiorstwo zaktualizowane',
+                toast_company_added: 'Przedsiębiorstwo dodane'
             },
             de: {
                 page_title: 'RBXtrans — Fahrzeugdatenbank & Fotogalerie',
@@ -1211,7 +1243,15 @@
                 reject_preset_2: 'Falsche Wagennummer / Stadt',
                 reject_preset_3: 'Schiefer Horizont',
                 reject_preset_4: 'Duplikat',
-                reject_preset_5: 'Störendes Objekt'
+                reject_preset_5: 'Störendes Objekt',
+                btn_add_company: 'Betreiber hinzufügen',
+                opt_select_company: '— Betreiber wählen —',
+                modal_add_company: 'Betreiber hinzufügen',
+                modal_edit_company: 'Betreiber bearbeiten',
+                label_company_name: 'Name (Betreiber / Betriebshof)',
+                toast_company_need_name: 'Bitte Betreibernamen eingeben',
+                toast_company_updated: 'Betreiber aktualisiert',
+                toast_company_added: 'Betreiber hinzugefügt'
             }
         };
 
@@ -1762,7 +1802,7 @@
                            <i class="fa-solid fa-plus"></i> ${escapeHtml(t('btn_add_city'))}
                        </button>
                        <button type="button" onclick="openCompanyModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-emerald-600 hover:bg-emerald-700 text-white transition-colors flex items-center gap-1.5">
-                           <i class="fa-solid fa-building"></i> Додати підприємство
+                           <i class="fa-solid fa-building"></i> ${escapeHtml(t('btn_add_company'))}
                        </button>
                    </div>`
                 : '';
@@ -2179,7 +2219,7 @@
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_depot_req'))}</label>
                             <select id="vCompanyId" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none mb-1.5">
-                                <option value="">— Оберіть підприємство —</option>
+                                <option value="">${escapeHtml(t('opt_select_company'))}</option>
                                 ${(state.companies || []).map(c => `<option value="${escapeHtml(c.id)}" ${v && v.companyId === c.id ? 'selected' : ''}>${escapeHtml(c.name || c.id)}</option>`).join('')}
                             </select>
                             <input id="vDepot" type="text" value="${v ? escapeHtml(v.depot || '') : ''}" placeholder="${escapeHtml(t('ph_depot_ex'))}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
@@ -2284,22 +2324,22 @@ function openCompanyModal(companyId = null) {
         .join('');
 
     const html = `
-        <form onsubmit="handleCompanySubmit(event, ${companyId ? `'${escapeHtml(companyId)}'` : 'null'})" class="space-y-3">
+        <form onsubmit="handleCompanySubmit(event, ${companyId ? `'${escapeJsArg(companyId)}'` : 'null'})" class="space-y-3">
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Город</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(t('label_city_req'))}</label>
                 <select id="cCityId" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" required>${cityOptions}</select>
             </div>
             <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Название (АТП / депо)</label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(t('label_company_name'))}</label>
                 <input id="cName" type="text" value="${escapeHtml(existing?.name || '')}" required class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm">
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeModal()" class="px-3 py-2 text-xs font-bold rounded-md bg-slate-200 text-slate-800">Отмена</button>
-                <button type="submit" class="px-4 py-2 text-xs font-bold rounded-md bg-blue-700 hover:bg-blue-800 text-white">Сохранить</button>
+                <button type="button" onclick="closeModal()" class="px-3 py-2 text-xs font-bold rounded-md bg-slate-200 text-slate-800">${escapeHtml(t('btn_cancel'))}</button>
+                <button type="submit" class="px-4 py-2 text-xs font-bold rounded-md bg-blue-700 hover:bg-blue-800 text-white">${escapeHtml(t('btn_save'))}</button>
             </div>
         </form>
     `;
-    openModal(existing ? 'Редактировать предприятие' : 'Добавить предприятие', html);
+    openModal(existing ? t('modal_edit_company') : t('modal_add_company'), html);
 }
 
 async function handleCompanySubmit(e, companyId = null) {
@@ -2310,15 +2350,15 @@ async function handleCompanySubmit(e, companyId = null) {
         updatedAt: new Date().toISOString()
     };
     if (!payload.name) {
-        showToast('Укажи название предприятия', true);
+        showToast(t('toast_company_need_name'), true);
         return;
     }
     if (companyId) {
         await dbUpdate('companies', companyId, payload);
-        showToast('Предприятие обновлено');
+        showToast(t('toast_company_updated'));
     } else {
         await dbCreate('companies', payload);
-        showToast('Предприятие добавлено');
+        showToast(t('toast_company_added'));
     }
     closeModal();
     if (typeof renderCitiesView === 'function') renderCitiesView();
