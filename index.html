@@ -142,6 +142,11 @@
             <div id="vehicleDetailContent"></div>
         </section>
 
+        <!-- 2.7 КАРТКА МОДЕЛІ -->
+        <section id="view-modelDetail" class="view-section hidden space-y-5 fade-in">
+            <div id="modelDetailContent"></div>
+        </section>
+
         <!-- 3. БАЗА ПС -->
         <section id="view-database" class="view-section hidden space-y-4 fade-in">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -523,7 +528,75 @@ vd_date_from: 'Від',
 vd_date_to: 'До',
 vd_current_status: 'Поточний стан',
 vd_history: 'Історія',
-vd_no_fleet: 'б/н'
+vd_no_fleet: 'б/н',
+mfr_heading: 'Производители',
+btn_add_mfr: 'Добавить производителя',
+modal_add_mfr: 'Новый производитель',
+label_mfr_name: 'Название производителя *',
+ph_mfr_name: 'Например: ОАО «МАЗ»',
+label_mfr_country: 'Страна',
+label_mfr_type: 'Вид транспорта',
+label_parent_model: 'Родительская модель (для подмодели)',
+opt_no_parent_model: '— Основная модель —',
+lbl_v_manufacturer: 'Производитель',
+lbl_v_type: 'Вид транспорта / Тип',
+lbl_v_built: 'Построен',
+lbl_v_factory: 'Заводской номер',
+lbl_v_vin: 'VIN-код',
+lbl_v_purpose: 'Назначение',
+lbl_v_date_from: 'На предприятии с (дата)',
+lbl_v_history: 'История',
+md_tab_fleet: 'Флот',
+md_tab_stats: 'Статистика',
+md_tab_photos: 'Фотографии',
+md_tab_geo: 'География',
+md_hide_submodels: 'Скрыть дочерние модели',
+md_show_preview: 'Показывать превью',
+md_fleet_by_year: 'Флот по годам выпуска:',
+md_geo_struct: 'Географическая структура флота:',
+md_all_purposes: 'Все назначения',
+md_year_place: 'Год выпуска / место',
+md_admin_unit: 'Административная единица',
+md_total: 'Всего',
+md_brand: 'Бренд',
+md_model_type: 'Тип модели',
+md_years_prod: 'Годы производства',
+md_build_method: 'Способ создания',
+md_submodels: 'Подмодели',
+mfr_heading: 'Виробники',
+btn_add_mfr: 'Додати виробника',
+modal_add_mfr: 'Новий виробник',
+label_mfr_name: 'Назва виробника *',
+ph_mfr_name: 'Наприклад: ААТ «МАЗ»',
+label_mfr_country: 'Країна',
+label_mfr_type: 'Вид транспорту',
+label_parent_model: 'Батьківська модель (для підмоделі)',
+opt_no_parent_model: '— Основна модель —',
+lbl_v_manufacturer: 'Виробник',
+lbl_v_type: 'Вид транспорту / Тип',
+lbl_v_built: 'Виготовлено / Построен',
+lbl_v_factory: 'Заводський номер',
+lbl_v_vin: 'VIN-код',
+lbl_v_purpose: 'Призначення / Назначение',
+lbl_v_date_from: 'На підприємстві з (дата)',
+lbl_v_history: 'Історія / История',
+md_tab_fleet: 'Флот',
+md_tab_stats: 'Статистика',
+md_tab_photos: 'Фотографії',
+md_tab_geo: 'Географія',
+md_hide_submodels: 'Сховати дочірні моделі',
+md_show_preview: 'Показувати прев’ю',
+md_fleet_by_year: 'Флот за роками випуску:',
+md_geo_struct: 'Географічна структура флоту:',
+md_all_purposes: 'Усі призначення',
+md_year_place: 'Рік випуску / місце',
+md_admin_unit: 'Адміністративна одиниця',
+md_total: 'Всього',
+md_brand: 'Бренд',
+md_model_type: 'Тип моделі',
+md_years_prod: 'Роки виробництва',
+md_build_method: 'Спосіб створення',
+md_submodels: 'Підмоделі'
             },
             ru: {
                 page_title: 'RBXtrans — База подвижного состава и фотогалерея',
@@ -1007,7 +1080,41 @@ vd_date_from: 'From',
 vd_date_to: 'To',
 vd_current_status: 'Current status',
 vd_history: 'History',
-vd_no_fleet: 'no #'
+vd_no_fleet: 'no #',
+mfr_heading: 'Manufacturers',
+btn_add_mfr: 'Add manufacturer',
+modal_add_mfr: 'New Manufacturer',
+label_mfr_name: 'Manufacturer name *',
+ph_mfr_name: 'e.g. MAZ',
+label_mfr_country: 'Country',
+label_mfr_type: 'Vehicle type',
+label_parent_model: 'Parent model (for submodel)',
+opt_no_parent_model: '— Base model —',
+lbl_v_manufacturer: 'Manufacturer',
+lbl_v_type: 'Vehicle type',
+lbl_v_built: 'Built',
+lbl_v_factory: 'Factory number',
+lbl_v_vin: 'VIN',
+lbl_v_purpose: 'Purpose',
+lbl_v_date_from: 'In service since',
+lbl_v_history: 'History',
+md_tab_fleet: 'Fleet',
+md_tab_stats: 'Statistics',
+md_tab_photos: 'Photos',
+md_tab_geo: 'Geography',
+md_hide_submodels: 'Hide submodels',
+md_show_preview: 'Show previews',
+md_fleet_by_year: 'Fleet by build year:',
+md_geo_struct: 'Geographic fleet structure:',
+md_all_purposes: 'All purposes',
+md_year_place: 'Year / place',
+md_admin_unit: 'Administrative unit',
+md_total: 'Total',
+md_brand: 'Brand',
+md_model_type: 'Model type',
+md_years_prod: 'Production years',
+md_build_method: 'Build method',
+md_submodels: 'Submodels'
             },
             pl: {
                 page_title: 'RBXtrans — Baza taboru i galeria zdjęć',
@@ -1249,7 +1356,41 @@ vd_date_from: 'Od',
 vd_date_to: 'Do',
 vd_current_status: 'Stan obecny',
 vd_history: 'Historia',
-vd_no_fleet: 'b/n'
+vd_no_fleet: 'b/n',
+mfr_heading: 'Producenci',
+btn_add_mfr: 'Dodaj producenta',
+modal_add_mfr: 'Nowy producent',
+label_mfr_name: 'Nazwa producenta *',
+ph_mfr_name: 'Np. MAZ',
+label_mfr_country: 'Kraj',
+label_mfr_type: 'Rodzaj pojazdu',
+label_parent_model: 'Model nadrzędny (dla podmodelu)',
+opt_no_parent_model: '— Model główny —',
+lbl_v_manufacturer: 'Producent',
+lbl_v_type: 'Rodzaj pojazdu',
+lbl_v_built: 'Rok budowy',
+lbl_v_factory: 'Numer fabryczny',
+lbl_v_vin: 'VIN',
+lbl_v_purpose: 'Przeznaczenie',
+lbl_v_date_from: 'Na stanie od',
+lbl_v_history: 'Historia',
+md_tab_fleet: 'Flota',
+md_tab_stats: 'Statystyki',
+md_tab_photos: 'Zdjęcia',
+md_tab_geo: 'Geografia',
+md_hide_submodels: 'Ukryj podmodele',
+md_show_preview: 'Pokaż podgląd',
+md_fleet_by_year: 'Flota według lat produkcji:',
+md_geo_struct: 'Struktura geograficzna floty:',
+md_all_purposes: 'Wszystkie przeznaczenia',
+md_year_place: 'Rok / miejsce',
+md_admin_unit: 'Jednostka administracyjna',
+md_total: 'Razem',
+md_brand: 'Marka',
+md_model_type: 'Typ modelu',
+md_years_prod: 'Lata produkcji',
+md_build_method: 'Sposób budowy',
+md_submodels: 'Podmodele'
             },
             de: {
                 page_title: 'RBXtrans — Fahrzeugdatenbank & Fotogalerie',
@@ -1491,7 +1632,41 @@ vd_date_from: 'Von',
 vd_date_to: 'Bis',
 vd_current_status: 'Aktueller Status',
 vd_history: 'Historie',
-vd_no_fleet: 'o. Nr.'
+vd_no_fleet: 'o. Nr.',
+mfr_heading: 'Hersteller',
+btn_add_mfr: 'Hersteller hinzufügen',
+modal_add_mfr: 'Neuer Hersteller',
+label_mfr_name: 'Herstellername *',
+ph_mfr_name: 'z. B. MAZ',
+label_mfr_country: 'Land',
+label_mfr_type: 'Fahrzeugtyp',
+label_parent_model: 'Übergeordnetes Modell (Untermodell)',
+opt_no_parent_model: '— Hauptmodell —',
+lbl_v_manufacturer: 'Hersteller',
+lbl_v_type: 'Fahrzeugtyp',
+lbl_v_built: 'Baujahr',
+lbl_v_factory: 'Fabriknummer',
+lbl_v_vin: 'VIN',
+lbl_v_purpose: 'Zweck',
+lbl_v_date_from: 'Im Bestand seit',
+lbl_v_history: 'Historie',
+md_tab_fleet: 'Flotte',
+md_tab_stats: 'Statistik',
+md_tab_photos: 'Fotos',
+md_tab_geo: 'Geografie',
+md_hide_submodels: 'Untermodelle ausblenden',
+md_show_preview: 'Vorschau anzeigen',
+md_fleet_by_year: 'Flotte nach Baujahr:',
+md_geo_struct: 'Geografische Flottenstruktur:',
+md_all_purposes: 'Alle Zwecke',
+md_year_place: 'Baujahr / Ort',
+md_admin_unit: 'Verwaltungseinheit',
+md_total: 'Gesamt',
+md_brand: 'Marke',
+md_model_type: 'Modelltyp',
+md_years_prod: 'Baujahre',
+md_build_method: 'Bauart',
+md_submodels: 'Untermodelle'
             }
         };
 
@@ -1580,6 +1755,7 @@ vd_no_fleet: 'o. Nr.'
             users: [],
             countries: [],
             cities: [],
+            manufacturers: [],
             models: [],
             companies: [],
             vehicles: [],
@@ -1712,7 +1888,7 @@ vd_no_fleet: 'o. Nr.'
 
                     if (auth.currentUser) {
                         useFirebase = true;
-                        const collections = ['users', 'countries', 'cities', 'companies', 'models', 'vehicles', 'photos'];
+                        const collections = ['users', 'countries', 'cities', 'companies', 'manufacturers', 'models', 'vehicles', 'photos'];
                         let loadedCount = 0;
                         let adminChecked = false;
 
@@ -1753,6 +1929,7 @@ vd_no_fleet: 'o. Nr.'
             state.countries = loadLocalCollection('countries');
             state.cities = loadLocalCollection('cities');
             state.companies = loadLocalCollection('companies');
+            state.manufacturers = loadLocalCollection('manufacturers');
             state.models = loadLocalCollection('models');
             state.vehicles = loadLocalCollection('vehicles');
             state.photos = loadLocalCollection('photos');
@@ -1862,6 +2039,7 @@ vd_no_fleet: 'o. Nr.'
             if (cityId !== null) {
                 if (view === 'companyDetail') state.activeCompanyId = cityId;
                 else if (view === 'vehicleDetail') state.activeVehicleId = cityId;
+                else if (view === 'modelDetail') { state.activeModelId = cityId; state.modelDetailTab = 'fleet'; }
                 else state.activeCityId = cityId;
             }
 
@@ -1870,7 +2048,7 @@ vd_no_fleet: 'o. Nr.'
             if (target) target.classList.remove('hidden');
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                const isActive = btn.dataset.view === view || ((view === 'cityDetail' || view === 'companyDetail') && btn.dataset.view === 'cities') || (view === 'vehicleDetail' && btn.dataset.view === 'database');
+                const isActive = btn.dataset.view === view || ((view === 'cityDetail' || view === 'companyDetail') && btn.dataset.view === 'cities') || ((view === 'vehicleDetail' || view === 'modelDetail') && btn.dataset.view === 'database');
                 btn.className = isActive
                     ? 'nav-btn px-3 py-1.5 rounded-md font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 bg-blue-50 text-blue-700'
                     : 'nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 text-slate-600 hover:bg-slate-100';
@@ -1893,6 +2071,7 @@ vd_no_fleet: 'o. Nr.'
             else if (state.currentView === 'cityDetail') renderCityDetailView();
             else if (state.currentView === 'companyDetail') renderCompanyDetailView();
             else if (state.currentView === 'vehicleDetail') renderVehicleDetailView();
+            else if (state.currentView === 'modelDetail') renderModelDetailView();
             else if (state.currentView === 'database') renderDatabaseView();
             else if (state.currentView === 'models') renderModelsView();
             else if (state.currentView === 'gallery') renderGalleryView();
@@ -2532,31 +2711,34 @@ vd_no_fleet: 'o. Nr.'
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-100">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Виробник / Производитель</label>
-                            <input id="vManufacturer" type="text" value="${v ? escapeHtml(v.manufacturer || '') : ''}" placeholder="ААТ «МАЗ»" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_manufacturer'))}</label>
+                            <select id="vManufacturer" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                                <option value="">—</option>
+                                ${(state.manufacturers || []).map(mf => `<option value="${escapeHtml(mf.name)}" ${v && v.manufacturer === mf.name ? 'selected' : ''}>${escapeHtml(mf.name)}</option>`).join('')}
+                            </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Вид транспорту / Тип</label>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_type'))}</label>
                             <input id="vType" type="text" value="${v ? escapeHtml(v.vehicleType || '') : ''}" placeholder="Bus / Trolleybus / Tram" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Виготовлено / Построен</label>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_built'))}</label>
                             <input id="vBuiltDate" type="text" value="${v ? escapeHtml(v.builtDate || '') : ''}" placeholder="≤ 11.2016" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Заводський номер</label>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_factory'))}</label>
                             <input id="vFactoryNumber" type="text" value="${v ? escapeHtml(v.factoryNumber || '') : ''}" placeholder="6431" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">VIN-код</label>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_vin'))}</label>
                             <input id="vVin" type="text" value="${v ? escapeHtml(v.vin || '') : ''}" placeholder="Y3M103485H0006436" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none font-mono">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Призначення / Назначение</label>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_purpose'))}</label>
                             <input id="vPurpose" type="text" value="${v ? escapeHtml(v.purpose || 'Пасажирський') : 'Пасажирський'}" placeholder="Пасажирський" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">На підприємстві з (дата)</label>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_date_from'))}</label>
                             <input id="vDateFrom" type="text" value="${v ? escapeHtml(v.dateFrom || '') : ''}" placeholder="01.12.2016" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                         </div>
                     </div>
@@ -2566,7 +2748,7 @@ vd_no_fleet: 'o. Nr.'
                         <textarea id="vNotes" rows="2" placeholder="${escapeHtml(t('ph_notes'))}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none resize-none">${v ? escapeHtml(v.notes || '') : ''}</textarea>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Історія / История</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_history'))}</label>
                         <textarea id="vHistory" rows="3" placeholder="11.2016 - прибуття на підприємство&#10;20.12.2016 - початок роботи на маршруті № 18" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none resize-none">${v ? escapeHtml(v.history || '') : ''}</textarea>
                     </div>
 
@@ -3066,12 +3248,25 @@ function renderCompanyDetailView() {
         // --------------------------------------------------------
         // 12. МОДЕЛІ
         // --------------------------------------------------------
+        const expandedModelParents = new Set();
+
+        function toggleModelExpand(modelId) {
+            if (expandedModelParents.has(modelId)) expandedModelParents.delete(modelId);
+            else expandedModelParents.add(modelId);
+            renderModelsView();
+        }
+
         function renderModelsView() {
             const actions = document.getElementById('modelsHeaderActions');
             actions.innerHTML = `<div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="openSuggestModelModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-amber-400 hover:bg-amber-500 text-slate-900 border border-amber-500/40 transition-colors">
                     <i class="fa-solid fa-lightbulb mr-1"></i>${escapeHtml(t('btn_suggest_model'))}
                 </button>
+                ${isAdmin() ? `
+                    <button type="button" onclick="openAddManufacturerModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-emerald-600 hover:bg-emerald-700 text-white">
+                        <i class="fa-solid fa-industry mr-1"></i>${escapeHtml(t('btn_add_mfr'))}
+                    </button>
+                ` : ''}
                 ${(canEditAnyCity() || isAdmin()) ? `
                     <button type="button" onclick="openAddModelModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-blue-700 hover:bg-blue-800 text-white">
                         <i class="fa-solid fa-plus mr-1"></i>${escapeHtml(t('btn_add_model'))}
@@ -3080,44 +3275,158 @@ function renderCompanyDetailView() {
             </div>`;
 
             const el = document.getElementById('modelsList');
+            const mfrsHtml = (state.manufacturers && state.manufacturers.length > 0) ? `
+                <div class="p-4 border-b border-slate-200 bg-slate-50/70">
+                    <div class="text-xs font-bold text-slate-600 mb-2">${escapeHtml(t('mfr_heading'))} (${state.manufacturers.length})</div>
+                    <div class="flex flex-wrap gap-2">
+                        ${[...state.manufacturers].sort((a,b) => (a.name||'').localeCompare(b.name||'')).map(mf => `
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+                                <i class="fa-solid fa-industry text-slate-400 text-[10px]"></i>
+                                ${escapeHtml(mf.name)}
+                                ${isAdmin() ? `<button type="button" onclick="deleteManufacturer('${escapeJsArg(mf.id)}')" class="text-slate-400 hover:text-rose-600 ml-1"><i class="fa-solid fa-xmark text-[10px]"></i></button>` : ''}
+                            </span>
+                        `).join('')}
+                    </div>
+                </div>
+            ` : '';
+
             if (state.models.length === 0) {
-                el.innerHTML = `<div class="p-10 text-center text-sm text-slate-400">${escapeHtml(t('no_models'))}</div>`;
+                el.innerHTML = mfrsHtml + `<div class="p-10 text-center text-sm text-slate-400">${escapeHtml(t('no_models'))}</div>`;
                 return;
             }
-            const sorted = [...state.models].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-            el.innerHTML = `
+
+            const parents = state.models.filter(m => !m.parentId).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            const orphanSubs = state.models.filter(m => m.parentId && !state.models.some(p => p.id === m.parentId));
+            const roots = [...parents, ...orphanSubs];
+
+            const getSubCount = (m) => {
+                const subs = state.models.filter(s => s.parentId === m.id);
+                let total = state.vehicles.filter(v => v.model === m.name).length;
+                subs.forEach(s => { total += state.vehicles.filter(v => v.model === s.name).length; });
+                return total;
+            };
+
+            const rows = roots.map(m => {
+                const subs = state.models.filter(s => s.parentId === m.id).sort((a,b) => (a.name||'').localeCompare(b.name||''));
+                const isExp = expandedModelParents.has(m.id);
+                const count = getSubCount(m);
+                const safeMid = escapeJsArg(m.id);
+                const parentRow = `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-2.5 font-semibold text-slate-800">
+                            <div class="flex items-center gap-2">
+                                ${subs.length > 0
+                                    ? `<button type="button" onclick="toggleModelExpand('${safeMid}')" class="w-5 h-5 rounded hover:bg-slate-200 flex items-center justify-center text-slate-500"><i class="fa-solid fa-chevron-${isExp ? 'down' : 'right'} text-[10px]"></i></button>`
+                                    : `<span class="w-5 inline-block"></span>`
+                                }
+                                <button type="button" onclick="navigate('modelDetail', '${safeMid}')" class="text-blue-700 hover:underline font-bold">${escapeHtml(m.name)}</button>
+                                ${subs.length > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">${subs.length} ${escapeHtml(t('md_submodels'))}</span>` : ''}
+                            </div>
+                        </td>
+                        <td class="px-4 py-2.5 text-xs text-slate-500">${escapeHtml(m.manufacturer || '—')}</td>
+                        <td class="px-4 py-2.5 text-right text-slate-600 font-semibold">${count}</td>
+                        <td class="px-4 py-2.5 text-right">
+                            ${isAdmin() ? `<button type="button" onclick="deleteModel('${safeMid}')" class="p-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>` : '—'}
+                        </td>
+                    </tr>
+                `;
+                const subRows = isExp ? subs.map(s => {
+                    const sCount = state.vehicles.filter(v => v.model === s.name).length;
+                    const safeSid = escapeJsArg(s.id);
+                    return `
+                        <tr class="bg-slate-50/70 hover:bg-slate-100/70">
+                            <td class="px-4 py-2 pl-12 text-slate-700 text-xs">
+                                <span class="text-slate-400 mr-1.5">└</span>
+                                <button type="button" onclick="navigate('modelDetail', '${safeSid}')" class="text-blue-700 hover:underline font-medium">${escapeHtml(s.name)}</button>
+                            </td>
+                            <td class="px-4 py-2 text-xs text-slate-400">${escapeHtml(s.manufacturer || m.manufacturer || '—')}</td>
+                            <td class="px-4 py-2 text-right text-slate-500 text-xs">${sCount}</td>
+                            <td class="px-4 py-2 text-right">
+                                ${isAdmin() ? `<button type="button" onclick="deleteModel('${safeSid}')" class="p-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>` : '—'}
+                            </td>
+                        </tr>
+                    `;
+                }).join('') : '';
+                return parentRow + subRows;
+            }).join('');
+
+            el.innerHTML = mfrsHtml + `
                 <table class="w-full text-sm text-left">
                     <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase text-slate-500">
                         <tr>
                             <th class="px-4 py-2.5 font-semibold">${escapeHtml(t('th_model_name'))}</th>
+                            <th class="px-4 py-2.5 font-semibold">${escapeHtml(t('lbl_v_manufacturer'))}</th>
                             <th class="px-4 py-2.5 font-semibold text-right">${escapeHtml(t('th_units_count'))}</th>
                             <th class="px-4 py-2.5 font-semibold text-right">${escapeHtml(t('th_actions'))}</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        ${sorted.map(m => {
-                            const count = state.vehicles.filter(v => v.model === m.name).length;
-                            return `
-                                <tr class="hover:bg-slate-50">
-                                    <td class="px-4 py-2.5 font-semibold text-slate-800">${escapeHtml(m.name)}</td>
-                                    <td class="px-4 py-2.5 text-right text-slate-500">${count}</td>
-                                    <td class="px-4 py-2.5 text-right">
-                                        ${isAdmin() ? `<button type="button" onclick="deleteModel('${escapeJsArg(m.id)}')" class="p-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>` : '—'}
-                                    </td>
-                                </tr>
-                            `;
-                        }).join('')}
-                    </tbody>
+                    <tbody class="divide-y divide-slate-100">${rows}</tbody>
                 </table>
             `;
         }
 
+        function openAddManufacturerModal() {
+            if (!isAdmin()) return;
+            openModal(t('modal_add_mfr'), `
+                <form onsubmit="handleAddManufacturer(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_mfr_name'))}</label>
+                        <input id="newMfrNameInput" required type="text" placeholder="${escapeHtml(t('ph_mfr_name'))}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_mfr_country'))}</label>
+                        <input id="newMfrCountryInput" type="text" placeholder="Беларусь / Україна" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold rounded-md border border-slate-300">${escapeHtml(t('btn_cancel'))}</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-bold rounded-md bg-emerald-600 text-white">${escapeHtml(t('btn_add'))}</button>
+                    </div>
+                </form>
+            `, 'max-w-sm');
+        }
+
+        async function handleAddManufacturer(e) {
+            e.preventDefault();
+            if (!isAdmin()) return;
+            const name = document.getElementById('newMfrNameInput').value.trim();
+            const country = document.getElementById('newMfrCountryInput').value.trim();
+            if (!name) return;
+            if ((state.manufacturers || []).some(m => (m.name || '').toLowerCase() === name.toLowerCase())) {
+                showToast(t('toast_model_exists'), true);
+                return;
+            }
+            await dbCreate('manufacturers', { name, country, createdAt: new Date().toISOString() });
+            closeModal();
+            showToast(`${t('btn_add_mfr')}: ${name}`);
+        }
+
+        async function deleteManufacturer(id) {
+            if (!isAdmin()) return;
+            await dbDelete('manufacturers', id);
+            showToast(t('toast_model_deleted'));
+        }
+
         function openAddModelModal() {
+            const parents = state.models.filter(m => !m.parentId);
             openModal(t('modal_add_model'), `
                 <form onsubmit="handleAddModel(event)" class="space-y-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_model_name'))}</label>
                         <input id="newModelNameInput" required type="text" placeholder="${escapeHtml(t('ph_model_name'))}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_parent_model'))}</label>
+                        <select id="newModelParentInput" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                            <option value="">${escapeHtml(t('opt_no_parent_model'))}</option>
+                            ${parents.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_manufacturer'))}</label>
+                        <select id="newModelMfrInput" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                            <option value="">—</option>
+                            ${(state.manufacturers || []).map(mf => `<option value="${escapeHtml(mf.name)}">${escapeHtml(mf.name)}</option>`).join('')}
+                        </select>
                     </div>
                     <div class="flex justify-end gap-2">
                         <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold rounded-md border border-slate-300">${escapeHtml(t('btn_cancel'))}</button>
@@ -3130,14 +3439,197 @@ function renderCompanyDetailView() {
         async function handleAddModel(e) {
             e.preventDefault();
             const name = document.getElementById('newModelNameInput').value.trim();
+            const parentId = document.getElementById('newModelParentInput').value || null;
+            const manufacturer = document.getElementById('newModelMfrInput').value || '';
             if (!name) return;
             if (state.models.some(m => (m.name || '').toLowerCase() === name.toLowerCase())) {
                 showToast(t('toast_model_exists'), true);
                 return;
             }
-            await dbCreate('models', { name, createdAt: new Date().toISOString() });
+            await dbCreate('models', { name, parentId, manufacturer, createdAt: new Date().toISOString() });
             closeModal();
             showToast(`${t('toast_model_added')}: ${name}`);
+        }
+
+        function setModelDetailTab(tab) {
+            state.modelDetailTab = tab;
+            renderModelDetailView();
+        }
+
+        function renderModelDetailView() {
+            const m = state.models.find(x => x.id === state.activeModelId);
+            if (!m) { navigate('models'); return; }
+            const tab = state.modelDetailTab || 'fleet';
+            const hideSubs = !!state.hideSubmodels;
+            const showPreview = !!state.showModelPreviews;
+            const subModels = state.models.filter(s => s.parentId === m.id);
+            const targetNames = hideSubs ? [m.name] : [m.name, ...subModels.map(s => s.name)];
+            const vehicles = state.vehicles.filter(v => targetNames.includes(v.model));
+            const photos = getApprovedPhotos().filter(p => {
+                const v = p.vehicleId ? state.vehicles.find(x => x.id === p.vehicleId) : null;
+                return v && targetNames.includes(v.model);
+            });
+            const previewPhoto = photos[0] || null;
+            const parentModel = m.parentId ? state.models.find(p => p.id === m.parentId) : null;
+
+            const workingCount = vehicles.filter(v => v.status === 'working').length;
+            const newCount = vehicles.filter(v => v.status === 'new').length;
+
+            // Stats by year
+            const yearsMap = {};
+            vehicles.forEach(v => {
+                const y = v.year || v.builtDate || '—';
+                if (!yearsMap[y]) yearsMap[y] = { working: 0, newCount: 0, total: 0 };
+                yearsMap[y].total++;
+                if (v.status === 'working') yearsMap[y].working++;
+                if (v.status === 'new') yearsMap[y].newCount++;
+            });
+
+            // Geo by country/city
+            const geoMap = {};
+            vehicles.forEach(v => {
+                const city = state.cities.find(c => c.id === v.cityId);
+                const country = (city && city.country) || '—';
+                const cityName = (city && city.title) || '—';
+                if (!geoMap[country]) geoMap[country] = { working: 0, newCount: 0, total: 0, cities: {} };
+                geoMap[country].total++;
+                if (v.status === 'working') geoMap[country].working++;
+                if (v.status === 'new') geoMap[country].newCount++;
+                if (!geoMap[country].cities[cityName]) geoMap[country].cities[cityName] = { working: 0, newCount: 0, total: 0 };
+                geoMap[country].cities[cityName].total++;
+                if (v.status === 'working') geoMap[country].cities[cityName].working++;
+                if (v.status === 'new') geoMap[country].cities[cityName].newCount++;
+            });
+
+            let tabBody = '';
+            if (tab === 'fleet') {
+                tabBody = `
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-slate-600 mb-3">
+                        <label class="inline-flex items-center gap-2 cursor-pointer">
+                            <span>${escapeHtml(t('md_show_preview'))}</span>
+                            <input type="checkbox" ${showPreview ? 'checked' : ''} onchange="state.showModelPreviews = this.checked; renderModelDetailView();">
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer">
+                            <span>${escapeHtml(t('md_hide_submodels'))}</span>
+                            <input type="checkbox" ${hideSubs ? 'checked' : ''} onchange="state.hideSubmodels = this.checked; renderModelDetailView();">
+                        </label>
+                    </div>
+                    <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">
+                        ${renderVehicleTableHtml(vehicles, true)}
+                    </div>
+                `;
+            } else if (tab === 'stats') {
+                tabBody = `
+                    <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+                        <h3 class="text-base font-bold text-slate-900">${escapeHtml(t('md_fleet_by_year'))}</h3>
+                        <div class="overflow-x-auto border border-slate-200 rounded-md">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                                    <tr>
+                                        <th class="px-4 py-2.5">${escapeHtml(t('md_year_place'))}</th>
+                                        <th class="px-4 py-2.5 text-center">${escapeHtml(getStatusLabel(STATUS_MAP.working))}</th>
+                                        <th class="px-4 py-2.5 text-center">${escapeHtml(getStatusLabel(STATUS_MAP.new))}</th>
+                                        <th class="px-4 py-2.5 text-center">${escapeHtml(t('md_total'))}</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${Object.keys(yearsMap).sort().map(y => `
+                                        <tr>
+                                            <td class="px-4 py-2.5 font-bold text-slate-800">${escapeHtml(y)}</td>
+                                            <td class="px-4 py-2.5 text-center font-bold">${yearsMap[y].working}</td>
+                                            <td class="px-4 py-2.5 text-center text-emerald-600 font-bold">${yearsMap[y].newCount}</td>
+                                            <td class="px-4 py-2.5 text-center font-extrabold">${yearsMap[y].total}</td>
+                                        </tr>
+                                    `).join('')}
+                                    <tr class="bg-amber-400 font-extrabold text-slate-900">
+                                        <td class="px-4 py-2.5">${escapeHtml(t('md_total'))}</td>
+                                        <td class="px-4 py-2.5 text-center">${workingCount}</td>
+                                        <td class="px-4 py-2.5 text-center">${newCount}</td>
+                                        <td class="px-4 py-2.5 text-center">${vehicles.length}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            } else if (tab === 'photos') {
+                tabBody = photos.length === 0
+                    ? `<div class="bg-white border border-slate-200 rounded-lg p-8 text-center text-sm text-slate-400">${escapeHtml(t('no_photo'))}</div>`
+                    : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${photos.map(p => renderPhotoCardHtml(p)).join('')}</div>`;
+            } else if (tab === 'geo') {
+                tabBody = `
+                    <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm space-y-4">
+                        <h3 class="text-base font-bold text-slate-900">${escapeHtml(t('md_geo_struct'))}</h3>
+                        <div class="overflow-x-auto border border-slate-200 rounded-md">
+                            <table class="w-full text-sm text-left">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                                    <tr>
+                                        <th class="px-4 py-2.5">${escapeHtml(t('md_admin_unit'))}</th>
+                                        <th class="px-4 py-2.5 text-center">${escapeHtml(getStatusLabel(STATUS_MAP.working))}</th>
+                                        <th class="px-4 py-2.5 text-center">${escapeHtml(getStatusLabel(STATUS_MAP.new))}</th>
+                                        <th class="px-4 py-2.5 text-center">${escapeHtml(t('md_total'))}</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    ${Object.keys(geoMap).sort().map(country => {
+                                        const g = geoMap[country];
+                                        const cityRows = Object.keys(g.cities).sort().map(cn => `
+                                            <tr class="bg-slate-50/70">
+                                                <td class="px-4 py-2 pl-8 text-slate-700">${escapeHtml(cn)}</td>
+                                                <td class="px-4 py-2 text-center font-semibold">${g.cities[cn].working}</td>
+                                                <td class="px-4 py-2 text-center text-emerald-600 font-semibold">${g.cities[cn].newCount}</td>
+                                                <td class="px-4 py-2 text-center font-bold">${g.cities[cn].total}</td>
+                                            </tr>
+                                        `).join('');
+                                        return `
+                                            <tr class="bg-slate-700 text-white font-bold">
+                                                <td class="px-4 py-2.5">${escapeHtml(country)}</td>
+                                                <td class="px-4 py-2.5 text-center">${g.working}</td>
+                                                <td class="px-4 py-2.5 text-center">${g.newCount}</td>
+                                                <td class="px-4 py-2.5 text-center">${g.total}</td>
+                                            </tr>
+                                        ` + cityRows;
+                                    }).join('')}
+                                    <tr class="bg-amber-400 font-extrabold text-slate-900">
+                                        <td class="px-4 py-2.5">${escapeHtml(t('md_total'))}</td>
+                                        <td class="px-4 py-2.5 text-center">${workingCount}</td>
+                                        <td class="px-4 py-2.5 text-center">${newCount}</td>
+                                        <td class="px-4 py-2.5 text-center">${vehicles.length}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('modelDetailContent').innerHTML = `
+                <button type="button" onclick="navigate('models')" class="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1 mb-2">
+                    <i class="fa-solid fa-arrow-left"></i> ${escapeHtml(t('nav_models'))}
+                </button>
+                <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-4">
+                    <div class="flex flex-col md:flex-row gap-5">
+                        ${previewPhoto ? `<img src="${escapeHtml(previewPhoto.url)}" class="w-full md:w-64 h-40 object-cover rounded-lg border border-slate-200 shrink-0">` : ''}
+                        <div class="flex-1 space-y-2">
+                            ${parentModel ? `<div class="text-xs text-slate-500"><button type="button" onclick="navigate('modelDetail', '${escapeJsArg(parentModel.id)}')" class="text-blue-700 hover:underline font-semibold">${escapeHtml(parentModel.name)}</button></div>` : ''}
+                            <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(m.name)}</h1>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100 text-xs">
+                                <div><div class="text-slate-400 text-[11px]">${escapeHtml(t('md_brand'))}</div><div class="font-bold">${escapeHtml((m.name || '').split(' ')[0] || '—')}</div></div>
+                                <div><div class="text-slate-400 text-[11px]">${escapeHtml(t('lbl_v_manufacturer'))}</div><div class="font-bold">${escapeHtml(m.manufacturer || '—')}</div></div>
+                                <div><div class="text-slate-400 text-[11px]">${escapeHtml(t('md_submodels'))}</div><div class="font-bold">${subModels.length}</div></div>
+                                <div><div class="text-slate-400 text-[11px]">${escapeHtml(t('th_units_count'))}</div><div class="font-bold">${vehicles.length}</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4 border-b border-slate-200 text-sm font-semibold">
+                        <button type="button" onclick="setModelDetailTab('fleet')" class="pb-2 border-b-2 ${tab==='fleet'?'border-blue-700 text-blue-700':'border-transparent text-slate-500'}">${escapeHtml(t('md_tab_fleet'))}</button>
+                        <button type="button" onclick="setModelDetailTab('stats')" class="pb-2 border-b-2 ${tab==='stats'?'border-blue-700 text-blue-700':'border-transparent text-slate-500'}">${escapeHtml(t('md_tab_stats'))}</button>
+                        <button type="button" onclick="setModelDetailTab('photos')" class="pb-2 border-b-2 ${tab==='photos'?'border-blue-700 text-blue-700':'border-transparent text-slate-500'}">${escapeHtml(t('md_tab_photos'))} (${photos.length})</button>
+                        <button type="button" onclick="setModelDetailTab('geo')" class="pb-2 border-b-2 ${tab==='geo'?'border-blue-700 text-blue-700':'border-transparent text-slate-500'}">${escapeHtml(t('md_tab_geo'))}</button>
+                    </div>
+                </div>
+                ${tabBody}
+            `;
         }
 
         async function deleteModel(id) {
@@ -3688,6 +4180,12 @@ function renderCompanyDetailView() {
             toggleCompanyFavorite,
             renderCompanyDetailView,
             renderVehicleDetailView,
+            toggleModelExpand,
+            openAddManufacturerModal,
+            handleAddManufacturer,
+            deleteManufacturer,
+            setModelDetailTab,
+            renderModelDetailView,
             openCorrectionModal,
             handleCorrectionSubmit,
             renderGalleryView,
