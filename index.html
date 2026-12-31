@@ -267,7 +267,10 @@
     <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm px-4 py-2.5 rounded-lg shadow-lg text-sm font-semibold text-white bg-slate-900 transition-all"></div>
 
     <!-- ======================= СКРИПТ ======================= -->
-    <script type="module">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script type="module">
         // --------------------------------------------------------
         // 0. КОНФІГУРАЦІЯ ТА МУЛЬТИМОВНІСТЬ (UA / RU / EN / PL / DE)
         // --------------------------------------------------------
@@ -557,29 +560,6 @@ md_show_preview: 'Показувати прев’ю',
 md_fleet_by_year: 'Флот за роками випуску:',
 md_geo_struct: 'Географічна структура флоту:',
 md_all_purposes: 'Усі призначення',
-md_year_place: 'Рік випуску / місце',
-md_admin_unit: 'Адміністративна одиниця',
-md_total: 'Всього',
-md_brand: 'Бренд',
-md_model_type: 'Тип моделі',
-md_years_prod: 'Роки виробництва',
-md_build_method: 'Спосіб створення',
-md_submodels: 'Підмоделі',
-company_systems: 'Обслуговує системи',
-company_systems_ph: 'Запорізький тролейбус · Тролейбус',
-company_divisions_heading: 'Підрозділи',
-company_active_only: 'Лише діючі',
-btn_add_division: 'Додати підрозділ',
-modal_add_division: 'Новий підрозділ',
-label_parent_company: 'Головное предприятие',
-opt_no_parent_company: '— Головное предприятие —',
-div_th_name: 'Назва',
-div_th_type: 'Тип',
-div_th_routes: 'Маршрутні перевезення',
-div_th_fleet: 'Флот',
-div_th_modes: 'Виды транспорта',
-div_modes_ph: 'bus, trolleybus, tram',
-div_subdesc_ph: 'Короткий опис підрозділу / автоколони...',
 mfr_heading: 'Виробники',
 btn_add_mfr: 'Додати виробника',
 modal_add_mfr: 'Новий виробник',
@@ -1920,11 +1900,12 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         }
 
         async function ensureAdminExists() {
-            const adminExists = state.users.some(u => u.nickname === ADMIN_NICK);
+            const adminExists = state.users.some(u => u.nickname === ADMIN_NICK || u.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase());
             if (!adminExists) {
                 await dbCreate('users', {
                     nickname: ADMIN_NICK,
-                    password: ADMIN_PASS,
+                    email: ADMIN_EMAIL,
+                    uid: ADMIN_UID,
                     role: 'admin',
                     createdAt: new Date().toISOString()
                 });
@@ -2261,7 +2242,8 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         async function syncFirebaseAuthUser(fbUser, preferredNick = '') {
             if (!fbUser || fbUser.isAnonymous) {
                 state.currentUser = null;
-                renderHeaderAndStats();
+                renderAuthHeader();
+                renderFooterStats();
                 return;
             }
             const email = (fbUser.email || '').toLowerCase();
@@ -2934,14 +2916,34 @@ async function handleVehicleSubmit(e, vehicleId) {
                 updatedAt: new Date().toISOString()
             };
 
-            if (vehicleId) {
-                await dbUpdate('vehicles', vehicleId, payload);
-                showToast(t('toast_ps_updated'));
-            } else {
-                await dbCreate('vehicles', payload);
-                showToast(`${t('toast_ps_added')}${payload.fleetNumber}`);
+            try {
+                if (vehicleId) {
+                    await dbUpdate('vehicles', vehicleId, payload);
+                    showToast(t('toast_ps_updated'));
+                } else {
+                    const colRef = getCompatCol('vehicles');
+                    if (colRef && useFirebase) {
+                        const docRef = await colRef.add(payload);
+                        const created = { id: docRef.id, ...payload };
+                        if (!state.vehicles.some(x => x.id === docRef.id)) {
+                            state.vehicles.unshift(created);
+                            saveLocalCollection('vehicles', state.vehicles);
+                        }
+                    } else {
+                        await dbCreate('vehicles', payload);
+                    }
+                    showToast(`${t('toast_ps_added')}${payload.fleetNumber}`);
+                }
+                closeModal();
+                if (state.currentView === 'database') {
+                    resetDbFilters();
+                } else {
+                    renderAll();
+                }
+            } catch (err) {
+                console.error('Vehicle save error:', err);
+                showToast(err?.message || 'Ошибка сохранения ТС в базу', true);
             }
-            closeModal();
         }
 
         async function deleteVehicle(vehicleId) {
@@ -4435,24 +4437,5 @@ function renderCompanyDetailView() {
         // Старт
         initApp();
         </script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-<script>
-  const firebaseConfig = {
-    apiKey: "AIzaSyBS-CWgGn4aNc_wgY-965kH80yoAgMisco",
-    authDomain: "rbxtrans-cb8e8.firebaseapp.com",
-    projectId: "rbxtrans-cb8e8",
-    storageBucket: "rbxtrans-cb8e8.firebasestorage.app",
-    messagingSenderId: "149809392352",
-    appId: "1:149809392352:web:955aa784e603c4266b3e85"
-  };
-
-  if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
-  }
-  window.db = firebase.firestore();
-  window.auth = firebase.auth();
-</script>
 </body>
 </html>
