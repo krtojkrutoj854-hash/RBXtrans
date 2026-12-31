@@ -2607,10 +2607,11 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         // --------------------------------------------------------
         // 11. БАЗА ПС
         // --------------------------------------------------------
-        function renderFleetBadge(fleetNumber, statusId) {
+        function renderFleetBadge(fleetNumber, statusId, fallbackPlate = '') {
             const st = STATUS_MAP[statusId] || STATUS_MAP.unknown;
-            const label = (fleetNumber && String(fleetNumber).trim()) ? String(fleetNumber).trim() : 'б/н';
-            return `<span class="fleet-badge" style="border-color:${st.border}; color:${st.text};">${escapeHtml(label)}</span>`;
+            const raw = (fleetNumber && String(fleetNumber).trim()) ? String(fleetNumber).trim() : (fallbackPlate ? String(fallbackPlate).trim() : '');
+            if (!raw) return `<span class="text-xs text-slate-400">—</span>`;
+            return `<span class="fleet-badge" style="border-color:${st.border}; color:${st.text};">${escapeHtml(raw)}</span>`;
         }
 
         function resetDbFilters() {
@@ -2698,7 +2699,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                                 const safeVid = escapeJsArg(v.id);
                                 return `
                                     <tr class="hover:bg-slate-50 transition-colors">
-                                        <td class="px-4 py-2.5"><button type="button" onclick="navigate('vehicleDetail', '${safeVid}')" class="hover:opacity-80 transition-opacity focus:outline-none">${renderFleetBadge(v.fleetNumber, v.status)}</button></td>
+                                        <td class="px-4 py-2.5"><button type="button" onclick="navigate('vehicleDetail', '${safeVid}')" class="hover:opacity-80 transition-opacity focus:outline-none">${renderFleetBadge(v.fleetNumber, v.status, v.plate)}</button></td>
                                         <td class="px-4 py-2.5 text-xs font-mono text-slate-600">${v.plate ? `<button type="button" onclick="navigate('vehicleDetail', '${safeVid}')" class="px-1.5 py-0.5 rounded border border-slate-300 bg-white hover:border-blue-500 hover:text-blue-700 font-bold transition-colors">${escapeHtml(v.plate)}</button>` : '—'}</td>
                                         <td class="px-4 py-2.5 font-medium text-slate-900">${escapeHtml(v.model || '—')}</td>
                                         ${showCityCol ? `<td class="px-4 py-2.5">
@@ -2751,7 +2752,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_fleet_req'))}</label>
-                            <input id="vFleet" type="text" value="${v ? escapeHtml(v.fleetNumber) : ''}" placeholder="4317 / б/н" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                            <input id="vFleet" type="text" value="${v ? escapeHtml(v.fleetNumber) : ''}" placeholder="4317" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_plate'))}</label>
@@ -2796,10 +2797,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_type'))}</label>
                             <input id="vType" type="text" value="${v ? escapeHtml(v.vehicleType || '') : ''}" placeholder="Bus / Trolleybus / Tram" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                         </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_built'))}</label>
-                            <input id="vBuiltDate" type="text" value="${v ? escapeHtml(v.builtDate || '') : ''}" placeholder="≤ 11.2016" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
-                        </div>
+
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_factory'))}</label>
                             <input id="vFactoryNumber" type="text" value="${v ? escapeHtml(v.factoryNumber || '') : ''}" placeholder="6431" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
@@ -2857,10 +2855,11 @@ async function handleVehicleSubmit(e, vehicleId) {
                 cityId: document.getElementById('vCityId').value,
                 companyId,
                 depot: selectedCompany ? selectedCompany.name : document.getElementById('vDepot').value.trim(),
-                fleetNumber: document.getElementById('vFleet').value.trim() || 'б/н',
+                fleetNumber: document.getElementById('vFleet').value.trim(),
                 plate: document.getElementById('vPlate').value.trim(),
                 model: modelName,
                 year: document.getElementById('vYear').value.trim(),
+                builtDate: document.getElementById('vYear').value.trim(),
                 status: document.getElementById('vStatus').value,
                 manufacturer: document.getElementById('vManufacturer').value.trim(),
                 vehicleType: document.getElementById('vType').value.trim(),
@@ -3289,7 +3288,7 @@ function renderCompanyDetailView() {
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md border-2 border-slate-600 bg-white text-xl font-extrabold text-slate-800 shadow-xs tracking-wide" style="border-color:${st.border}; color:${st.text};">
-                                        ${escapeHtml(v.fleetNumber || 'б/н')}
+                                        ${escapeHtml(v.fleetNumber || v.plate || '—')}
                                     </span>
                                     ${v.plate ? `<span class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md border-2 border-slate-600 bg-white text-xl font-extrabold text-slate-800 shadow-xs tracking-wide font-mono">${escapeHtml(v.plate)}</span>` : ''}
                                 </div>
