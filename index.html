@@ -137,6 +137,11 @@
             <div id="companyDetailContent"></div>
         </section>
 
+        <!-- 2.6 КАРТКА ТРАНСПОРТНОГО ЗАСОБУ -->
+        <section id="view-vehicleDetail" class="view-section hidden space-y-5 fade-in">
+            <div id="vehicleDetailContent"></div>
+        </section>
+
         <!-- 3. БАЗА ПС -->
         <section id="view-database" class="view-section hidden space-y-4 fade-in">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1498,6 +1503,7 @@
             currentView: 'cities',
             activeCityId: null,
             activeCompanyId: null,
+            activeVehicleId: null,
             companySearchQuery: '',
             searchQuery: ''
         };
@@ -1770,6 +1776,7 @@
             state.currentView = view;
             if (cityId !== null) {
                 if (view === 'companyDetail') state.activeCompanyId = cityId;
+                else if (view === 'vehicleDetail') state.activeVehicleId = cityId;
                 else state.activeCityId = cityId;
             }
 
@@ -1778,7 +1785,7 @@
             if (target) target.classList.remove('hidden');
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                const isActive = btn.dataset.view === view || ((view === 'cityDetail' || view === 'companyDetail') && btn.dataset.view === 'cities');
+                const isActive = btn.dataset.view === view || ((view === 'cityDetail' || view === 'companyDetail') && btn.dataset.view === 'cities') || (view === 'vehicleDetail' && btn.dataset.view === 'database');
                 btn.className = isActive
                     ? 'nav-btn px-3 py-1.5 rounded-md font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 bg-blue-50 text-blue-700'
                     : 'nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 text-slate-600 hover:bg-slate-100';
@@ -1800,6 +1807,7 @@
             if (state.currentView === 'cities') renderCitiesView();
             else if (state.currentView === 'cityDetail') renderCityDetailView();
             else if (state.currentView === 'companyDetail') renderCompanyDetailView();
+            else if (state.currentView === 'vehicleDetail') renderVehicleDetailView();
             else if (state.currentView === 'database') renderDatabaseView();
             else if (state.currentView === 'models') renderModelsView();
             else if (state.currentView === 'gallery') renderGalleryView();
@@ -2351,7 +2359,7 @@
                                 const safeVid = escapeJsArg(v.id);
                                 return `
                                     <tr class="hover:bg-slate-50 transition-colors">
-                                        <td class="px-4 py-2.5">${renderFleetBadge(v.fleetNumber, v.status)}</td>
+                                        <td class="px-4 py-2.5"><button type="button" onclick="navigate('vehicleDetail', '${safeVid}')" class="hover:opacity-80 transition-opacity focus:outline-none">${renderFleetBadge(v.fleetNumber, v.status)}</button></td>
                                         <td class="px-4 py-2.5 text-xs font-mono text-slate-600">${escapeHtml(v.plate || '—')}</td>
                                         <td class="px-4 py-2.5 font-medium text-slate-900">${escapeHtml(v.model || '—')}</td>
                                         ${showCityCol ? `<td class="px-4 py-2.5">
@@ -2437,9 +2445,44 @@
                         </div>
                     </div>
 
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-100">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Виробник / Производитель</label>
+                            <input id="vManufacturer" type="text" value="${v ? escapeHtml(v.manufacturer || '') : ''}" placeholder="ААТ «МАЗ»" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Вид транспорту / Тип</label>
+                            <input id="vType" type="text" value="${v ? escapeHtml(v.vehicleType || '') : ''}" placeholder="Bus / Trolleybus / Tram" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Виготовлено / Построен</label>
+                            <input id="vBuiltDate" type="text" value="${v ? escapeHtml(v.builtDate || '') : ''}" placeholder="≤ 11.2016" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Заводський номер</label>
+                            <input id="vFactoryNumber" type="text" value="${v ? escapeHtml(v.factoryNumber || '') : ''}" placeholder="6431" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">VIN-код</label>
+                            <input id="vVin" type="text" value="${v ? escapeHtml(v.vin || '') : ''}" placeholder="Y3M103485H0006436" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Призначення / Назначение</label>
+                            <input id="vPurpose" type="text" value="${v ? escapeHtml(v.purpose || 'Пасажирський') : 'Пасажирський'}" placeholder="Пасажирський" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">На підприємстві з (дата)</label>
+                            <input id="vDateFrom" type="text" value="${v ? escapeHtml(v.dateFrom || '') : ''}" placeholder="01.12.2016" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                        </div>
+                    </div>
+
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_notes'))}</label>
                         <textarea id="vNotes" rows="2" placeholder="${escapeHtml(t('ph_notes'))}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none resize-none">${v ? escapeHtml(v.notes || '') : ''}</textarea>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Історія / История</label>
+                        <textarea id="vHistory" rows="3" placeholder="11.2016 - прибуття на підприємство&#10;20.12.2016 - початок роботи на маршруті № 18" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none resize-none">${v ? escapeHtml(v.history || '') : ''}</textarea>
                     </div>
 
                     <div class="flex justify-end gap-2 pt-2">
@@ -2477,7 +2520,15 @@ async function handleVehicleSubmit(e, vehicleId) {
                 model: modelName,
                 year: document.getElementById('vYear').value.trim(),
                 status: document.getElementById('vStatus').value,
+                manufacturer: document.getElementById('vManufacturer').value.trim(),
+                vehicleType: document.getElementById('vType').value.trim(),
+                builtDate: document.getElementById('vBuiltDate').value.trim(),
+                factoryNumber: document.getElementById('vFactoryNumber').value.trim(),
+                vin: document.getElementById('vVin').value.trim(),
+                purpose: document.getElementById('vPurpose').value.trim(),
+                dateFrom: document.getElementById('vDateFrom').value.trim(),
                 notes: document.getElementById('vNotes').value.trim(),
+                history: document.getElementById('vHistory').value.trim(),
                 updatedAt: new Date().toISOString()
             };
 
@@ -2758,6 +2809,170 @@ function renderCompanyDetailView() {
     `;
 }
         
+
+        function renderVehicleDetailView() {
+            const v = state.vehicles.find(x => x.id === state.activeVehicleId);
+            if (!v) {
+                navigate('database');
+                return;
+            }
+            const city = state.cities.find(c => c.id === v.cityId);
+            const co = v.companyId ? (state.companies || []).find(c => c.id === v.companyId) : null;
+            const st = STATUS_MAP[v.status] || STATUS_MAP.unknown;
+            const canEdit = isLocalEditorOfCity(v.cityId);
+            const safeVid = escapeJsArg(v.id);
+            const safeCityId = escapeJsArg(v.cityId);
+            const safeCid = co ? escapeJsArg(co.id) : '';
+            const photos = getApprovedPhotos().filter(p => p.vehicleId === v.id);
+            const builtLabel = v.builtDate || v.year || '—';
+
+            document.getElementById('vehicleDetailContent').innerHTML = `
+                <button type="button" onclick="navigate('database')" class="text-xs font-semibold text-blue-700 hover:underline flex items-center gap-1 mb-2">
+                    <i class="fa-solid fa-arrow-left"></i> ${escapeHtml(t('nav_database'))}
+                </button>
+
+                <!-- AllTransUA-style vehicle header -->
+                <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-5 sm:p-6 space-y-5">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="space-y-3">
+                            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                                <span class="inline-block w-4 h-3 rounded-[2px] bg-gradient-to-b from-blue-600 to-yellow-400 shrink-0"></span>
+                                ${city ? `<button type="button" onclick="navigate('cityDetail', '${safeCityId}')" class="font-bold text-slate-900 hover:underline">${escapeHtml(city.title)}</button>` : '<span class="font-bold text-slate-900">—</span>'}
+                                ${city && city.country ? `<span class="text-slate-300">|</span><span>${escapeHtml(city.country)}</span>` : ''}
+                            </div>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    ${co
+                                        ? `<button type="button" onclick="navigate('companyDetail', '${safeCid}')" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-800 shadow-xs">
+                                               <i class="fa-solid fa-bus text-slate-500"></i> ${escapeHtml(co.name)}
+                                           </button>`
+                                        : (v.depot ? `<span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-800"><i class="fa-solid fa-bus text-slate-500"></i> ${escapeHtml(v.depot)}</span>` : '')
+                                    }
+                                    ${co && co.parentName ? `<span class="text-xs font-semibold text-slate-700 flex items-center gap-1"><i class="fa-solid fa-arrow-left text-slate-500 text-[10px]"></i>${escapeHtml(co.parentName)}</span>` : ''}
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md border-2 border-slate-600 bg-white text-xl font-extrabold text-slate-800 shadow-xs tracking-wide" style="border-color:${st.border}; color:${st.text};">
+                                        ${escapeHtml(v.fleetNumber || 'б/н')}
+                                    </span>
+                                    ${v.plate ? `<span class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md border-2 border-slate-600 bg-white text-xl font-extrabold text-slate-800 shadow-xs tracking-wide font-mono">${escapeHtml(v.plate)}</span>` : ''}
+                                </div>
+                                <div class="leading-tight">
+                                    <div class="text-lg font-bold text-slate-900">${escapeHtml(v.model || '—')}</div>
+                                    <div class="text-xs text-slate-500 font-medium">${escapeHtml(builtLabel)}</div>
+                                </div>
+                            </div>
+                        </div>
+                        ${canEdit ? `
+                            <button type="button" onclick="openVehicleModal('${safeVid}')" class="w-9 h-9 rounded-full border border-slate-200 text-slate-500 hover:text-blue-700 hover:border-blue-300 flex items-center justify-center shrink-0" title="${escapeHtml(t('btn_edit'))}">
+                                <i class="fa-solid fa-pen text-xs"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="openPhotoUploadModal('${safeCityId}')" class="px-4 py-2 text-xs font-bold rounded-md bg-slate-600 hover:bg-slate-700 text-white shadow-xs flex items-center gap-2 transition-colors">
+                            <i class="fa-solid fa-camera"></i> ${escapeHtml(t('btn_upload_photo'))}
+                        </button>
+                        <button type="button" onclick="openVehicleModal('${safeVid}')" class="px-4 py-2 text-xs font-bold rounded-md bg-amber-400 hover:bg-amber-500 text-slate-900 border border-amber-500/40 shadow-xs flex items-center gap-2 transition-colors">
+                            <i class="fa-solid fa-circle-exclamation"></i> ${escapeHtml(t('btn_edit'))}
+                        </button>
+                    </div>
+
+                    <!-- Transfers / Current assignment table -->
+                    <div class="overflow-x-auto border border-slate-200 rounded-md">
+                        <table class="w-full text-xs text-left">
+                            <thead class="bg-slate-500 text-white">
+                                <tr>
+                                    <th class="px-4 py-2.5 font-semibold">${escapeHtml(t('th_city'))}</th>
+                                    <th class="px-4 py-2.5 font-semibold">${escapeHtml(t('th_depot'))}</th>
+                                    <th class="px-4 py-2.5 font-semibold">${escapeHtml(t('label_fleet_req'))}</th>
+                                    <th class="px-4 py-2.5 font-semibold">${escapeHtml(t('th_plate'))}</th>
+                                    <th class="px-4 py-2.5 font-semibold">Від</th>
+                                    <th class="px-4 py-2.5 font-semibold">До</th>
+                                    <th class="px-4 py-2.5 font-semibold">${escapeHtml(t('label_notes'))}</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 bg-white">
+                                <tr>
+                                    <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">
+                                        <span class="inline-block w-4 h-2.5 rounded-[1px] bg-gradient-to-b from-blue-600 to-yellow-400 mr-1.5 align-middle"></span>
+                                        ${city ? escapeHtml(city.title) : '—'}
+                                    </td>
+                                    <td class="px-4 py-3 text-slate-700">${co ? `<button type="button" onclick="navigate('companyDetail', '${safeCid}')" class="text-blue-700 hover:underline font-medium">${escapeHtml(co.name)}</button>` : escapeHtml(v.depot || '—')}</td>
+                                    <td class="px-4 py-3">${renderFleetBadge(v.fleetNumber, v.status)}</td>
+                                    <td class="px-4 py-3">${v.plate ? `<span class="inline-block px-2 py-0.5 border border-slate-500 rounded font-mono font-bold text-slate-800 bg-white">${escapeHtml(v.plate)}</span>` : '—'}</td>
+                                    <td class="px-4 py-3 text-slate-700 whitespace-nowrap">${escapeHtml(v.dateFrom || '—')}</td>
+                                    <td class="px-4 py-3 text-slate-400 whitespace-nowrap">—</td>
+                                    <td class="px-4 py-3 text-slate-700">${escapeHtml(v.notes || '')}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Technical specs strip -->
+                    <div class="bg-slate-50/80 border border-slate-200 rounded-lg p-4 sm:p-5 space-y-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-10 gap-x-4 gap-y-3 text-xs">
+                            <div class="col-span-2 lg:col-span-2">
+                                <div class="text-slate-400 text-[11px] mb-0.5">Виробник</div>
+                                <div class="font-bold text-slate-800">${escapeHtml(v.manufacturer || '—')}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400 text-[11px] mb-0.5">${escapeHtml(t('th_model'))}</div>
+                                <div class="font-bold text-slate-800">${escapeHtml(v.model || '—')}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400 text-[11px] mb-0.5">Вид транспорту</div>
+                                <div class="font-medium text-slate-800">${escapeHtml(v.vehicleType || '—')}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400 text-[11px] mb-0.5">Виготовлено</div>
+                                <div class="font-bold text-slate-800">${escapeHtml(builtLabel)}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400 text-[11px] mb-0.5">Заводський номер</div>
+                                <div class="font-medium text-slate-800">${escapeHtml(v.factoryNumber || '—')}</div>
+                            </div>
+                            <div class="col-span-2 lg:col-span-1">
+                                <div class="text-slate-400 text-[11px] mb-0.5">VIN-код</div>
+                                <div class="font-mono font-medium text-slate-800 break-all">${escapeHtml(v.vin || '—')}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400 text-[11px] mb-0.5">Призначення</div>
+                                <div class="font-medium text-slate-800">${escapeHtml(v.purpose || '—')}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400 text-[11px] mb-0.5">Від</div>
+                                <div class="font-bold text-emerald-600">${escapeHtml(v.dateFrom || '—')}</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400 text-[11px] mb-0.5">Поточний стан</div>
+                                <div class="font-semibold" style="color:${st.text};">${escapeHtml(getStatusLabel(st))}</div>
+                            </div>
+                        </div>
+
+                        ${v.history ? `
+                            <div class="pt-3 border-t border-slate-200">
+                                <div class="text-slate-400 text-[11px] mb-1">Історія</div>
+                                <div class="text-xs text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(v.history)}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <!-- Vehicle photos -->
+                <div class="space-y-2">
+                    <h2 class="text-base font-bold text-slate-900">${escapeHtml(t('nav_gallery'))} (${photos.length})</h2>
+                    ${photos.length === 0
+                        ? `<div class="bg-white border border-slate-200 rounded-lg p-8 text-center text-sm text-slate-400">${escapeHtml(t('no_photo'))}</div>`
+                        : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                               ${photos.map(p => renderPhotoCardHtml(p)).join('')}
+                           </div>`
+                    }
+                </div>
+            `;
+        }
+
         // --------------------------------------------------------
         // 12. МОДЕЛІ
         // --------------------------------------------------------
@@ -3334,6 +3549,7 @@ function renderCompanyDetailView() {
             handleCompanySearch,
             toggleCompanyFavorite,
             renderCompanyDetailView,
+            renderVehicleDetailView,
             renderGalleryView,
             openPhotoUploadModal,
             updatePhotoVehicleOptions,
