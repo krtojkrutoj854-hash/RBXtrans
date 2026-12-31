@@ -1301,6 +1301,7 @@
             countries: [],
             cities: [],
             models: [],
+            routes: [],
             vehicles: [],
             photos: [],
             currentUser: null,
@@ -2271,7 +2272,90 @@ async function handleVehicleSubmit(e, vehicleId) {
             await dbDelete('vehicles', vehicleId);
             showToast(t('toast_record_deleted'));
         }
+function openRouteModal(routeId = null) {
+            const existing = routeId ? (state.routes || []).find(r => r.id === routeId) : null;
+            const cityOptions = (state.cities || [])
+                .map(c => `<option value="${escapeHtml(c.id)}" ${existing?.cityId === c.id ? 'selected' : ''}>${escapeHtml(c.title || c.name || c.id)}</option>`)
+                .join('');
+            const companyOptions = (state.companies || [])
+                .map(c => `<option value="${escapeHtml(c.id)}" ${existing?.companyId === c.id ? 'selected' : ''}>${escapeHtml(c.name || c.id)}</option>`)
+                .join('');
 
+            const html = `
+                <form onsubmit="handleRouteSubmit(event, ${routeId ? `'${escapeHtml(routeId)}'` : 'null'})" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Город</label>
+                        <select id="rCityId" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" required>${cityOptions}</select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Предприятие</label>
+                        <select id="rCompanyId" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm">
+                            <option value="">Без предприятия</option>
+                            ${companyOptions}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Номер маршрута</label>
+                        <input id="rNumber" type="text" value="${escapeHtml(existing?.number || '')}" placeholder="9, 1а, 99" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm" required>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Вид транспорта</label>
+                            <select id="rType" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm">
+                                <option value="bus" ${existing?.type === 'bus' ? 'selected' : ''}>Автобус</option>
+                                <option value="trolleybus" ${existing?.type === 'trolleybus' ? 'selected' : ''}>Троллейбус</option>
+                                <option value="tram" ${existing?.type === 'tram' ? 'selected' : ''}>Трамвай</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Статус</label>
+                            <select id="rStatus" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm">
+                                <option value="active" ${existing?.status === 'active' ? 'selected' : ''}>Работает</option>
+                                <option value="irregular" ${existing?.status === 'irregular' ? 'selected' : ''}>Нерегулярно</option>
+                                <option value="closed" ${existing?.status === 'closed' ? 'selected' : ''}>Закрыт</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-3 py-2 text-xs font-bold rounded-md bg-slate-200 text-slate-800">Отмена</button>
+                        <button type="submit" class="px-4 py-2 text-xs font-bold rounded-md bg-emerald-600 hover:bg-emerald-700 text-white">Сохранить</button>
+                    </div>
+                </form>
+            `;
+            openModal(existing ? 'Редактировать маршрут' : 'Добавить маршрут', html);
+        }
+
+        async function handleRouteSubmit(e, routeId = null) {
+            e.preventDefault();
+            const payload = {
+                cityId: document.getElementById('rCityId').value,
+                companyId: document.getElementById('rCompanyId').value,
+                number: document.getElementById('rNumber').value.trim(),
+                type: document.getElementById('rType').value,
+                status: document.getElementById('rStatus').value,
+                updatedAt: new Date().toISOString()
+            };
+            if (!payload.number) {
+                showToast('Укажи номер маршрута', true);
+                return;
+            }
+            if (routeId) {
+                await dbUpdate('routes', routeId, payload);
+                showToast('Маршрут обновлён');
+            } else {
+                await dbCreate('routes', payload);
+                showToast(`Маршрут ${payload.number} добавлен`);
+            }
+            closeModal();
+            if (typeof renderCitiesView === 'function') renderCitiesView();
+        }
+
+        async function deleteRoute(routeId) {
+            await dbDelete('routes', routeId);
+            showToast(t('toast_record_deleted'));
+            if (typeof renderCitiesView === 'function') renderCitiesView();
+        }
+        
         // --------------------------------------------------------
         // 12. МОДЕЛІ
         // --------------------------------------------------------
@@ -2787,6 +2871,9 @@ async function handleVehicleSubmit(e, vehicleId) {
             logout,
             openCityModal,
             handleCitySubmit,
+            openRouteModal,
+            handleRouteSubmit,
+            deleteRoute,
             confirmDeleteCity,
             executeDeleteCity,
             openEditorsModal,
