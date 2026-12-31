@@ -40,7 +40,6 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-    <!-- ======================= ШАПКА ======================= -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between gap-3 py-2.5">
@@ -58,13 +57,7 @@
 
                 <div class="flex-1 max-w-md relative">
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                    <input
-                        id="globalSearch"
-                        type="text"
-                        oninput="handleGlobalSearch(this.value)"
-                        placeholder="Пошук: борт №, держномер, модель, місто..."
-                        class="w-full pl-8 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md outline-none focus:bg-white focus:border-blue-600 transition-colors"
-                    >
+                    <input id="globalSearch" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Пошук: борт №, держномер, модель, місто..." class="w-full pl-8 pr-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md outline-none focus:bg-white focus:border-blue-600 transition-colors">
                 </div>
 
                 <div class="flex items-center gap-2 shrink-0">
@@ -80,21 +73,11 @@
             </div>
 
             <nav class="flex items-center gap-1 overflow-x-auto pb-2 -mb-px text-sm" id="navTabs">
-                <button type="button" data-view="cities" onclick="navigate('cities')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-city text-xs"></i> <span data-i18n="nav_cities">Міста</span>
-                </button>
-                <button type="button" data-view="database" onclick="navigate('database')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-table-list text-xs"></i> <span data-i18n="nav_database">База ПС</span>
-                </button>
-                <button type="button" data-view="models" onclick="navigate('models')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-layer-group text-xs"></i> <span data-i18n="nav_models">Моделі</span>
-                </button>
-                <button type="button" data-view="gallery" onclick="navigate('gallery')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-images text-xs"></i> <span data-i18n="nav_gallery">Фотогалерея</span>
-                </button>
-                <button type="button" data-view="statuses" onclick="navigate('statuses')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-tags text-xs"></i> <span data-i18n="nav_statuses">Статуси</span>
-                </button>
+                <button type="button" data-view="cities" onclick="navigate('cities')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5"><i class="fa-solid fa-city text-xs"></i> <span data-i18n="nav_cities">Міста</span></button>
+                <button type="button" data-view="database" onclick="navigate('database')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5"><i class="fa-solid fa-table-list text-xs"></i> <span data-i18n="nav_database">База ПС</span></button>
+                <button type="button" data-view="models" onclick="navigate('models')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5"><i class="fa-solid fa-layer-group text-xs"></i> <span data-i18n="nav_models">Моделі</span></button>
+                <button type="button" data-view="gallery" onclick="navigate('gallery')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5"><i class="fa-solid fa-images text-xs"></i> <span data-i18n="nav_gallery">Фотогалерея</span></button>
+                <button type="button" data-view="statuses" onclick="navigate('statuses')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5"><i class="fa-solid fa-tags text-xs"></i> <span data-i18n="nav_statuses">Статуси</span></button>
                 <button type="button" id="navModerationBtn" data-view="moderation" onclick="navigate('moderation')" class="nav-btn hidden px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-shield-halved text-xs"></i> <span data-i18n="nav_moderation">Модерація</span>
                     <span id="moderationBadge" class="hidden ml-0.5 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-600 text-white leading-tight">0</span>
@@ -103,7 +86,6 @@
         </div>
     </header>
 
-    <!-- ======================= ОСНОВНИЙ КОНТЕНТ ======================= -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <section id="view-cities" class="view-section space-y-5 fade-in">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -112,9 +94,7 @@
                     <p class="text-sm text-slate-500" data-i18n="cities_subtitle">Список міст, країни, опис, локальні редактори та випадкові фотографії</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <select id="citiesFilterCountry" onchange="renderCitiesView()" class="px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-md outline-none focus:border-blue-600 shadow-sm">
-                        <option value="">Усі країни</option>
-                    </select>
+                    <select id="citiesFilterCountry" onchange="renderCitiesView()" class="px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-md outline-none focus:border-blue-600 shadow-sm"><option value="">Усі країни</option></select>
                     <div id="citiesHeaderActions" class="flex items-center gap-2"></div>
                 </div>
             </div>
@@ -134,23 +114,19 @@
                 </div>
                 <div id="dbHeaderActions" class="flex items-center gap-2"></div>
             </div>
-
             <div class="bg-white border border-slate-200 rounded-lg p-3.5 shadow-sm">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-                    <select id="dbFilterCity" onchange="renderDatabaseView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-blue-600"><option value="">Усі міста</option></select>
-                    <select id="dbFilterModel" onchange="renderDatabaseView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-blue-600"><option value="">Усі моделі</option></select>
-                    <select id="dbFilterStatus" onchange="renderDatabaseView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-blue-600"><option value="">Будь-який статус</option></select>
-                    <input id="dbFilterDepot" type="text" placeholder="Підприємство / депо..." oninput="renderDatabaseView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-blue-600">
-                    <button type="button" onclick="resetDbFilters()" class="px-3 py-1.5 text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md transition-colors">
-                        <i class="fa-solid fa-rotate-left mr-1 text-xs"></i> <span data-i18n="btn_reset">Скинути</span>
-                    </button>
+                    <select id="dbFilterCity" onchange="renderDatabaseView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md"><option value="">Усі міста</option></select>
+                    <select id="dbFilterModel" onchange="renderDatabaseView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md"><option value="">Усі моделі</option></select>
+                    <select id="dbFilterStatus" onchange="renderDatabaseView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md"><option value="">Будь-який статус</option></select>
+                    <input id="dbFilterDepot" type="text" placeholder="Підприємство / підрозділ..." oninput="renderDatabaseView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md">
+                    <button type="button" onclick="resetDbFilters()" class="px-3 py-1.5 text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md"><i class="fa-solid fa-rotate-left mr-1 text-xs"></i> <span data-i18n="btn_reset">Скинути</span></button>
                 </div>
                 <div class="mt-2.5 pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                     <span><span data-i18n="found_records">Знайдено записів:</span> <strong id="dbCount" class="text-slate-900">0</strong></span>
                     <button type="button" onclick="navigate('statuses')" class="text-blue-700 hover:underline font-medium" data-i18n="status_legend_link">Легенда статусів (14)</button>
                 </div>
             </div>
-
             <div id="dbTableContainer" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden"></div>
         </section>
 
@@ -158,79 +134,62 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h1 class="text-xl font-bold text-slate-900" data-i18n="models_title">Довідник моделей</h1>
-                    <p class="text-sm text-slate-500" data-i18n="models_subtitle">Спільний список моделей для всієї бази — оновлюється миттєво у всіх користувачів</p>
+                    <p class="text-sm text-slate-500" data-i18n="models_subtitle">Спільний список моделей та виробників</p>
                 </div>
-                <div id="modelsHeaderActions"></div>
+                <div id="modelsHeaderActions" class="flex flex-wrap gap-2"></div>
             </div>
+            <div id="manufacturersBar" class="bg-white border border-slate-200 rounded-lg p-3.5 shadow-sm"></div>
             <div id="modelsList" class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden"></div>
         </section>
 
         <section id="view-gallery" class="view-section hidden space-y-5 fade-in">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <h1 class="text-xl font-bold text-slate-900" data-i18n="gallery_title">Фотогалерея</h1>
-                    <p class="text-sm text-slate-500" data-i18n="gallery_subtitle">Свіжі знімки, прив’язані до міст і рухомого складу</p>
-                </div>
+                <div><h1 class="text-xl font-bold text-slate-900" data-i18n="gallery_title">Фотогалерея</h1></div>
                 <div id="galleryHeaderActions"></div>
             </div>
             <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-sm flex flex-wrap items-center gap-2.5">
-                <select id="galleryFilterCity" onchange="renderGalleryView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-blue-600"><option value="">Усі міста</option></select>
+                <select id="galleryFilterCity" onchange="renderGalleryView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md"><option value="">Усі міста</option></select>
                 <span class="text-xs text-slate-500 ml-auto"><span data-i18n="total_photos">Усього фото:</span> <strong id="galleryCount" class="text-slate-900">0</strong></span>
             </div>
             <div id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
         <section id="view-statuses" class="view-section hidden space-y-5 fade-in">
-            <div>
-                <h1 class="text-xl font-bold text-slate-900" data-i18n="statuses_title">Статуси рухомого складу</h1>
-                <p class="text-sm text-slate-500" data-i18n="statuses_subtitle">Офіційна кольорова палітра статусів у стилі AllTransUA. Натисніть на будь-який статус, щоб відфільтрувати базу.</p>
-            </div>
+            <h1 class="text-xl font-bold text-slate-900" data-i18n="statuses_title">Статуси рухомого складу</h1>
             <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm"><div id="statusesLegendGrid" class="space-y-3"></div></div>
         </section>
 
         <section id="view-moderation" class="view-section hidden space-y-5 fade-in">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                    <h1 class="text-xl font-bold text-slate-900" data-i18n="mod_title">Очередь модерации фотографий</h1>
-                    <p class="text-sm text-slate-500" data-i18n="mod_subtitle">Перевірте нові знімки від користувачів перед публікацією у галереї</p>
-                </div>
-                <div class="text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-md px-3 py-1.5 shadow-sm">
-                    <span data-i18n="mod_pending_count">На перевірці:</span> <strong id="modPendingCount" class="text-rose-600">0</strong>
-                </div>
+            <div class="flex items-center justify-between">
+                <h1 class="text-xl font-bold text-slate-900" data-i18n="mod_title">Черга модерації</h1>
+                <div class="text-xs font-semibold bg-white border rounded-md px-3 py-1.5"><span data-i18n="mod_pending_count">На перевірці:</span> <strong id="modPendingCount" class="text-rose-600">0</strong></div>
             </div>
             <div id="moderationList" class="space-y-4"></div>
         </section>
     </main>
 
-    <!-- ======================= ПІДВАЛ ======================= -->
     <footer class="bg-white border-t border-slate-200 mt-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
             <div><strong class="text-slate-700">RBXtrans</strong> — <span data-i18n="footer_tagline">незалежна база даних транспорту та фотогалерея</span></div>
             <div class="flex items-center gap-3">
-                <span id="syncStatusIndicator" class="inline-flex items-center gap-1.5 font-semibold text-slate-500">
-                    <span class="w-2 h-2 rounded-full bg-amber-400"></span> Sync...
-                </span>
-                <span id="footerStats">Країн: 0 • Міст: 0 • ПС: 0 • Моделей: 0 • Фото: 0</span>
+                <span id="syncStatusIndicator" class="inline-flex items-center gap-1.5 font-semibold text-slate-500"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Sync...</span>
+                <span id="footerStats"></span>
             </div>
         </div>
     </footer>
 
-    <!-- ======================= МОДАЛЬНЕ ВІКНО ======================= -->
     <div id="modalOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4" onclick="handleModalOverlayClick(event)">
         <div id="modalBox" class="bg-white rounded-lg border border-slate-200 shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
             <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 bg-slate-50">
                 <h3 id="modalTitle" class="text-base font-bold text-slate-900 truncate pr-4"></h3>
-                <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition-colors">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="modalBody" class="p-5 overflow-y-auto"></div>
         </div>
     </div>
 
-    <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm px-4 py-2.5 rounded-lg shadow-lg text-sm font-semibold text-white bg-slate-900 transition-all"></div>
+    <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden max-w-sm px-4 py-2.5 rounded-lg shadow-lg text-sm font-semibold text-white bg-slate-900"></div>
 
-    <!-- Загружаем Firebase compat ДО модуля, чтобы не было гонки -->
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
@@ -253,51 +212,53 @@
         };
 
         let currentLang = 'uk';
-        try {
-            const saved = localStorage.getItem(LANG_KEY);
-            if (saved && ['uk', 'ru', 'en', 'pl', 'de'].includes(saved)) currentLang = saved;
-        } catch (err) {}
+        try { const saved = localStorage.getItem(LANG_KEY); if (saved && ['uk','ru','en','pl','de'].includes(saved)) currentLang = saved; } catch {}
 
         const I18N = {
             uk: {
-                page_title: 'RBXtrans — База рухомого складу та фотогалерея',
-                brand_subtitle: 'База даних транспорту',
-                search_placeholder: 'Пошук: борт №, держномер, модель, місто...',
-                nav_cities: 'Міста', nav_database: 'База ПС', nav_models: 'Моделі', nav_gallery: 'Фотогалерея', nav_statuses: 'Статуси', nav_moderation: 'Модерація',
-                btn_login: 'Увійти', btn_register: 'Реєстрація', btn_logout: 'Вийти', btn_save: 'Зберегти', btn_cancel: 'Скасувати', btn_delete: 'Видалити', btn_add: 'Додати', btn_edit: 'Редагувати', btn_reset: 'Скинути', btn_publish: 'Опублікувати', btn_back_cities: 'Назад до списку міст', btn_assign: 'Призначити', btn_remove_editor: 'Зняти',
-                cities_title: 'Міста', cities_subtitle: 'Список міст, країни, опис, локальні редактори та випадкові фотографії', all_countries: 'Усі країни', btn_add_city: 'Додати місто', no_cities_title: 'Міст поки немає', no_cities_admin: 'Натисніть «Додати місто».', no_cities_user: 'Увійдіть як адміністратор.', desc_missing: 'Опис відсутній.', local_editors: 'Локальні редактори:', not_assigned: 'не призначено', btn_editors: 'Редактори', no_photo: 'Немає фото', word_ps: 'ПС', word_photo: 'фото',
-                modal_new_city: 'Нове місто', modal_edit_city: 'Редагувати місто', label_city_name: 'Назва міста *', ph_city_name: 'Запоріжжя', label_country: 'Країна *', ph_country: 'Україна', hint_country: 'Оберіть або введіть країну.', label_city_desc: 'Опис міста', ph_city_desc: 'Опис...', modal_delete_city: 'Видалити місто?', confirm_delete_city: 'Видалити місто', modal_editors_title: 'Локальні редактори:', modal_editors_hint: 'Оберіть користувачів для цього міста.', no_other_users: 'Немає інших користувачів.',
-                toast_city_updated: 'Місто оновлено', toast_city_created: 'Місто створено', toast_city_deleted: 'Місто видалено', toast_editor_added: 'призначений редактором', toast_editor_removed: 'знятий з редакторів',
-                city_ps_heading: 'Рухомий склад', city_photos_heading: 'Фотографії міста', city_no_photos: 'Немає фотографій.', btn_add_ps: 'Додати ПС', btn_add_photo: 'Додати фото',
-                db_title: 'База рухомого складу', db_subtitle: 'Загальний реєстр із кольоровим кодуванням статусів', btn_add_ps_record: 'Додати запис ПС', all_cities: 'Усі міста', all_models: 'Усі моделі', any_status: 'Будь-який статус', ph_depot: 'Підприємство / депо...', found_records: 'Знайдено записів:', status_legend_link: 'Легенда статусів (14)', no_records: 'Записів немає.',
-                th_num: '№', th_plate: 'Держномер', th_model: 'Модель', th_city: 'Місто', th_depot: 'Підприємство / Депо', th_year: 'Рік', th_status: 'Статус', th_actions: 'Дії',
-                modal_add_ps: 'Додати ПС', modal_edit_ps: 'Редагувати ПС №', label_city_req: 'Місто *', label_depot_req: 'Підприємство / Депо *', ph_depot_ex: 'Депо №1', label_fleet_req: 'Бортовий номер', label_plate: 'Держномер', label_model_req: 'Модель *', opt_select_model: '— Оберіть модель —', ph_new_model: 'Або нова модель', hint_new_model: 'Додасться у спільний список.', label_year: 'Рік', label_status_req: 'Статус *', label_notes: 'Примітка', ph_notes: 'Примітка...',
-                toast_create_city_first: 'Спочатку створіть місто', toast_select_model: 'Оберіть або введіть модель', toast_ps_updated: 'Оновлено', toast_ps_added: 'Додано борт №', toast_record_deleted: 'Видалено',
-                models_title: 'Довідник моделей', models_subtitle: 'Спільний список моделей', btn_add_model: 'Додати модель', no_models: 'Порожньо.', th_model_name: 'Модель', th_units_count: 'Одиниць', modal_add_model: 'Додати модель', label_model_name: 'Назва моделі *', ph_model_name: 'Tatra T3UA-3', toast_model_exists: 'Вже існує', toast_model_added: 'Додано', toast_model_deleted: 'Видалено',
-                gallery_title: 'Фотогалерея', gallery_subtitle: 'Свіжі знімки', btn_upload_photo: 'Завантажити фото', total_photos: 'Усього фото:', no_gallery: 'Порожньо.', loc_unknown: 'Локація не вказана', author_label: 'Автор:', unknown_author: 'Невідомий', modal_upload_photo: 'Завантажити фото', label_link_ps: 'Прив’язка до ПС', opt_no_link: '— Без прив’язки —', label_photo_url: 'URL', label_photo_file: 'Або файл', label_photo_loc: 'Місце', ph_photo_loc: 'Проспект Соборний', label_photo_date: 'Дата',
-                toast_login_upload: 'Увійдіть в акаунт', toast_photo_need_src: 'Вкажіть URL або файл', toast_photo_added: 'Фото додано!', toast_photo_deleted: 'Фото видалено',
-                lb_place: 'Місце:', lb_date: 'Дата:', lb_author: 'Автор:', lb_ps: 'ПС:', lb_prev: 'Попереднє', lb_next: 'Наступне', btn_delete_photo: 'Видалити фото',
-                statuses_title: 'Статуси рухомого складу', statuses_subtitle: 'Палітра статусів',
-                modal_login: 'Вхід', modal_register: 'Реєстрація', tab_login: 'Вхід', tab_register: 'Реєстрація', label_nick: 'Нікнейм', ph_nick: 'Нікнейм', label_pass: 'Пароль', ph_pass: 'Пароль',
-                toast_bad_creds: 'Невірні дані', toast_welcome: 'Вітаємо', toast_nick_taken: 'Нік зайнятий', toast_acc_created: 'Акаунт створено!', toast_logged_out: 'Вихід виконано',
-                footer_tagline: 'незалежна база даних транспорту та фотогалерея', stat_countries: 'Країн', stat_cities: 'Міст', stat_ps: 'ПС', stat_models: 'Моделей', stat_photos: 'Фото',
-                mod_title: 'Черга модерації', mod_subtitle: 'Перевірка фото', mod_pending_count: 'На перевірці:', mod_empty_title: 'Черга порожня', mod_empty_desc: 'Усе перевірено.', btn_approve: 'Схвалити', btn_reject: 'Відхилити',
-                modal_reject_title: 'Відхилити фото', reject_presets_label: 'Причина:', reject_custom_label: 'Додатково', ph_reject_custom: 'Причина...', toast_photo_pending: 'Відправлено на модерацію!', toast_photo_approved: 'Схвалено!', toast_photo_rejected: 'Відхилено', toast_reject_need_reason: 'Вкажіть причину',
-                btn_my_uploads: 'Мої завантаження', modal_my_uploads: 'Мої завантаження', my_uploads_empty: 'Порожньо.', status_pending: 'На перевірці', status_approved: 'Опубліковано', status_rejected: 'Відхилено', reject_reason_label: 'Причина:',
-                reject_preset_1: 'Низька якість', reject_preset_2: 'Невірний номер/місто', reject_preset_3: 'Завал горизонту', reject_preset_4: 'Дублікат', reject_preset_5: 'Сторонній об’єкт',
-                btn_add_company: 'Додати підприємство', opt_select_company: '— Оберіть —', modal_add_company: 'Додати підприємство', modal_edit_company: 'Редагувати підприємство', label_company_name: 'Назва *', toast_company_need_name: 'Вкажіть назву', toast_company_updated: 'Оновлено', toast_company_added: 'Додано',
-                btn_suggest_model: 'Запропонувати модель', modal_suggest_model: 'Пропозиція моделі', label_model_comment: 'Коментар', ph_model_comment: 'Коментар...', btn_send_suggestion: 'Надіслати', toast_model_suggested: 'Надіслано!',
-                company_type: 'Тип', company_type_ph: 'Депо', company_status: 'Статус', company_status_working: 'Працює', company_status_not_working: 'Не працює', company_routes: 'Маршрути', company_routes_yes: 'Так', company_routes_no: 'Ні', company_years: 'Роки', company_website: 'Сайт', company_address: 'Адреса', company_logo_url: 'URL логотипу', company_desc: 'Опис', company_favorites: 'Улюблені', company_fleet: 'Флот', company_working: 'Працює', company_balance: 'На балансі',
-                btn_suggest_vehicle: 'Запропонувати ТЗ', btn_latest_changes: 'Зміни', company_search_ph: '№', companies_heading: 'Підприємства / депо',
-                btn_submit_correction: 'Подати правку', modal_submit_correction: 'Подати правку', ph_correction_desc: 'Опишіть зміни', btn_send: 'Надіслати', toast_correction_sent: 'Надіслано!', toast_correction_need_desc: 'Опишіть зміни',
-                vd_manufacturer: 'Виробник', vd_vehicle_type: 'Вид', vd_built_date: 'Рік', vd_factory_number: 'Зав. №', vd_vin: 'VIN', vd_purpose: 'Призначення', vd_date_from: 'Від', vd_date_to: 'До', vd_current_status: 'Стан', vd_history: 'Історія',
-                mfr_heading: 'Виробники', btn_add_mfr: 'Додати виробника', modal_add_mfr: 'Новий виробник', label_mfr_name: 'Назва *', ph_mfr_name: 'МАЗ', label_mfr_country: 'Країна', label_parent_model: 'Батьківська модель', opt_no_parent_model: '— Основна —',
-                lbl_v_manufacturer: 'Виробник', lbl_v_type: 'Вид', lbl_v_factory: 'Зав. №', lbl_v_vin: 'VIN', lbl_v_purpose: 'Призначення', lbl_v_date_from: 'З дати', lbl_v_history: 'Історія',
-                md_tab_fleet: 'Флот', md_tab_stats: 'Статистика', md_tab_photos: 'Фото', md_tab_geo: 'Географія', md_hide_submodels: 'Сховати підмоделі', md_show_preview: 'Прев’ю', md_fleet_by_year: 'За роками:', md_geo_struct: 'Географія:', md_year_place: 'Рік', md_admin_unit: 'Одиниця', md_total: 'Всього', md_brand: 'Бренд', md_submodels: 'підмоделей',
-                company_systems: 'Системи', company_systems_ph: 'Тролейбус', company_divisions_heading: 'Підрозділи', company_active_only: 'Лише діючі', btn_add_division: 'Додати підрозділ', modal_add_division: 'Новий підрозділ', label_parent_company: 'Головне підприємство', opt_no_parent_company: '— Головне —', div_th_name: 'Назва', div_th_type: 'Тип', div_th_routes: 'Маршрути', div_th_fleet: 'Флот', div_th_modes: 'Види', div_subdesc_ph: 'Опис підрозділу'
+                page_title: 'RBXtrans — База рухомого складу та фотогалерея', brand_subtitle: 'База даних транспорту',
+                search_placeholder: 'Пошук: борт №, держномер, модель, місто...', nav_cities: 'Міста', nav_database: 'База ПС',
+                nav_models: 'Моделі', nav_gallery: 'Фотогалерея', nav_statuses: 'Статуси', nav_moderation: 'Модерація',
+                btn_login: 'Увійти', btn_register: 'Реєстрація', btn_logout: 'Вийти', btn_save: 'Зберегти', btn_cancel: 'Скасувати',
+                btn_delete: 'Видалити', btn_add: 'Додати', btn_reset: 'Скинути', btn_publish: 'Опублікувати',
+                btn_back_cities: 'Назад до списку міст', btn_assign: 'Призначити', btn_remove_editor: 'Зняти',
+                cities_title: 'Міста', cities_subtitle: 'Список міст, країни, опис, локальні редактори та фотографії',
+                all_countries: 'Усі країни', btn_add_city: 'Додати місто', no_cities_title: 'Міст поки немає',
+                desc_missing: 'Опис відсутній.', local_editors: 'Локальні редактори:', not_assigned: 'не призначено',
+                btn_editors: 'Редактори', no_photo: 'Немає фото', word_ps: 'ПС', word_photo: 'фото',
+                modal_new_city: 'Нове місто', modal_edit_city: 'Редагувати місто', ph_city_name: 'Запоріжжя',
+                ph_country: 'Україна', ph_city_desc: 'Опис...', modal_delete_city: 'Видалити місто?',
+                modal_editors_title: 'Локальні редактори:', no_other_users: 'Немає інших користувачів.',
+                toast_city_updated: 'Місто оновлено', toast_city_created: 'Місто створено', toast_city_deleted: 'Місто видалено',
+                toast_editor_added: 'призначений редактором', toast_editor_removed: 'знятий з редакторів',
+                btn_add_ps: 'Додати ПС', btn_add_photo: 'Додати фото', db_title: 'База рухомого складу',
+                db_subtitle: 'Загальний реєстр із кольоровим кодуванням статусів', btn_add_ps_record: 'Додати запис ПС',
+                all_cities: 'Усі міста', all_models: 'Усі моделі', any_status: 'Будь-який статус', found_records: 'Знайдено записів:',
+                status_legend_link: 'Легенда статусів (14)', no_records: 'Записів немає.',
+                th_num: '№', th_plate: 'Держномер', th_model: 'Модель', th_city: 'Місто', th_depot: 'Підприємство / Підрозділ',
+                th_year: 'Рік / Випуск', th_status: 'Статус', th_actions: 'Дії',
+                modal_add_ps: 'Додати ПС', modal_edit_ps: 'Редагувати ПС №', ph_depot_ex: 'Депо №1',
+                label_fleet_req: 'Бортовий номер', label_plate: 'Держномер', opt_select_model: '— Оберіть модель —',
+                ph_new_model: 'Або нова модель', label_year: 'Рік', toast_create_city_first: 'Спочатку створіть місто',
+                toast_select_model: 'Оберіть або введіть модель', toast_ps_updated: 'Оновлено', toast_ps_added: 'Додано борт №',
+                toast_record_deleted: 'Видалено', models_title: 'Довідник моделей', btn_add_model: 'Додати модель',
+                th_model_name: 'Модель', th_units_count: 'Одиниць', modal_add_model: 'Додати модель',
+                ph_model_name: 'Tatra T3UA-3', toast_model_exists: 'Вже існує', toast_model_added: 'Додано',
+                gallery_title: 'Фотогалерея', btn_upload_photo: 'Завантажити фото', total_photos: 'Усього фото:',
+                modal_upload_photo: 'Завантажити фото', ph_photo_loc: 'Проспект Соборний', toast_login_upload: 'Увійдіть в акаунт',
+                toast_photo_added: 'Фото додано!', modal_login: 'Вхід', modal_register: 'Реєстрація',
+                label_nick: 'Нікнейм', label_pass: 'Пароль', toast_bad_creds: 'Невірні дані', toast_welcome: 'Вітаємо',
+                toast_nick_taken: 'Нік зайнятий', toast_acc_created: 'Акаунт створено!', toast_logged_out: 'Вихід виконано',
+                footer_tagline: 'незалежна база даних транспорту та фотогалерея',
+                stat_countries: 'Країн', stat_cities: 'Міст', stat_ps: 'ПС', stat_models: 'Моделей', stat_photos: 'Фото',
+                mod_title: 'Черга модерації', mod_pending_count: 'На перевірці:', btn_approve: 'Схвалити', btn_reject: 'Відхилити',
+                toast_photo_pending: 'Відправлено на модерацію!', toast_photo_approved: 'Схвалено!', toast_photo_rejected: 'Відхилено',
+                btn_my_uploads: 'Мої завантаження', modal_my_uploads: 'Мої завантаження', my_uploads_empty: 'Порожньо.',
+                btn_add_company: 'Додати підприємство', modal_add_company: 'Додати підприємство', label_company_name: 'Назва *',
+                toast_company_added: 'Додано', btn_add_mfr: 'Додати виробника', btn_add_division: 'Додати підрозділ'
             }
         };
-        ['ru', 'en', 'pl', 'de'].forEach(l => { I18N[l] = { ...I18N.uk }; });
+        ['ru','en','pl','de'].forEach(l => { I18N[l] = { ...I18N.uk }; });
 
         const STATUSES = [
             { id: 'working', uk: 'Працює', border: '#262626', text: '#262626' },
@@ -318,29 +279,26 @@
         const STATUS_MAP = Object.fromEntries(STATUSES.map(s => [s.id, s]));
 
         const state = {
-            users: [], countries: [], cities: [], manufacturers: [], models: [], companies: [], vehicles: [], photos: [],
+            users: [], countries: [], cities: [], manufacturers: [], models: [], companies: [], divisions: [], vehicles: [], photos: [],
             currentUser: null, currentView: 'cities', activeCityId: null, activeCompanyId: null, activeVehicleId: null, activeModelId: null,
-            companySearchQuery: '', searchQuery: '', isModalOpen: false, isSyncHealthy: false
+            modelDetailTab: 'fleet', searchQuery: '', isModalOpen: false, isSyncHealthy: false
         };
 
         const t = k => I18N[currentLang]?.[k] || I18N.uk[k] || k;
         const getStatusLabel = s => s?.uk || '';
         const escapeHtml = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
         const escapeJsArg = s => String(s ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/\n/g,' ');
+        const normNick = n => String(n || '').trim().toLowerCase();
 
-        function safeGetLocal(key, fallback) {
-            try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
-        }
-        function safeSetLocal(key, val) {
-            try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-        }
+        function safeGetLocal(key, fallback) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch { return fallback; } }
+        function safeSetLocal(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
 
         let toastTimer = null;
         function showToast(msg, isError = false) {
             const el = document.getElementById('toast');
             if (!el) return;
             el.textContent = msg;
-            el.className = `fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-2.5 rounded-lg shadow-lg text-sm font-semibold text-white transition-all ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
+            el.className = `fixed bottom-5 right-5 z-[60] max-w-sm px-4 py-2.5 rounded-lg shadow-lg text-sm font-semibold text-white ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
             el.classList.remove('hidden');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
@@ -351,7 +309,7 @@
             const el = document.getElementById('syncStatusIndicator');
             if (!el) return;
             el.className = `inline-flex items-center gap-1.5 font-semibold ${online ? 'text-emerald-700' : 'text-rose-600'}`;
-            el.innerHTML = `<span class="w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-rose-500'}"></span> ${escapeHtml(label || (online ? 'Firestore sync' : 'Offline / error'))}`;
+            el.innerHTML = `<span class="w-2 h-2 rounded-full ${online ? 'bg-emerald-500' : 'bg-rose-500'}"></span> ${escapeHtml(label || (online ? 'Firestore sync' : 'Offline'))}`;
         }
 
         function getCompatCol(colName) {
@@ -361,40 +319,22 @@
 
         async function dbCreate(colName, data) {
             const colRef = getCompatCol(colName);
-            if (!colRef) {
-                showToast('Немає з’єднання з базою даних (Firestore не готовий)', true);
-                throw new Error('Firestore unavailable');
-            }
+            if (!colRef) throw new Error('Firestore unavailable');
             const docRef = await colRef.add(data);
             return docRef.id;
         }
-
         async function dbUpdate(colName, id, patch) {
             const colRef = getCompatCol(colName);
-            if (!colRef) {
-                showToast('Немає з’єднання з базою даних', true);
-                throw new Error('Firestore unavailable');
-            }
+            if (!colRef) throw new Error('Firestore unavailable');
             await colRef.doc(id).update(patch);
         }
-
         async function dbDelete(colName, id) {
             const colRef = getCompatCol(colName);
-            if (!colRef) {
-                showToast('Немає з’єднання з базою даних', true);
-                throw new Error('Firestore unavailable');
-            }
+            if (!colRef) throw new Error('Firestore unavailable');
             await colRef.doc(id).delete();
         }
 
-        function normNick(n) {
-            return String(n || '').trim().toLowerCase();
-        }
-
-        function isAdmin() {
-            return !!state.currentUser && state.currentUser.role === 'admin';
-        }
-
+        const isAdmin = () => !!state.currentUser && state.currentUser.role === 'admin';
         function isLocalEditorOfCity(cityId) {
             if (!state.currentUser) return false;
             if (isAdmin()) return true;
@@ -404,52 +344,24 @@
             const editorUids = Array.isArray(city.editorUids) ? city.editorUids : [];
             return editorUids.includes(state.currentUser.uid) || editors.some(n => normNick(n) === normNick(state.currentUser.nickname));
         }
-
-        function getEditableCities() {
-            if (!state.currentUser) return [];
-            if (isAdmin()) return [...state.cities];
-            return state.cities.filter(c => isLocalEditorOfCity(c.id));
-        }
-
+        const getEditableCities = () => !state.currentUser ? [] : (isAdmin() ? [...state.cities] : state.cities.filter(c => isLocalEditorOfCity(c.id)));
         const canEditAnyCity = () => getEditableCities().length > 0;
         const isApprovedPhoto = p => !p.moderationStatus || p.moderationStatus === 'approved';
         const getApprovedPhotos = () => state.photos.filter(isApprovedPhoto);
         const getPendingPhotosForModerator = () => state.currentUser ? state.photos.filter(p => p.moderationStatus === 'pending' && isLocalEditorOfCity(p.cityId)) : [];
-
-        function getAllCountryNames() {
-            const set = new Set();
-            state.countries.forEach(c => c?.name?.trim() && set.add(c.name.trim()));
-            state.cities.forEach(c => c?.country?.trim() && set.add(c.country.trim()));
-            return Array.from(set).sort((a, b) => a.localeCompare(b));
-        }
+        const getAllCountryNames = () => Array.from(new Set([...state.countries.map(c => c?.name?.trim()), ...state.cities.map(c => c?.country?.trim())].filter(Boolean))).sort((a,b) => a.localeCompare(b));
 
         async function syncFirebaseAuthUser(fbUser, preferredNick = '') {
-            if (!fbUser || fbUser.isAnonymous) {
-                state.currentUser = null;
-                renderHeaderAndStats();
-                return;
-            }
+            if (!fbUser || fbUser.isAnonymous) { state.currentUser = null; renderHeaderAndStats(); return; }
             const email = (fbUser.email || '').toLowerCase();
             const isAdminEmail = email === ADMIN_EMAIL.toLowerCase();
             const profile = state.users.find(u => u.uid === fbUser.uid || (u.email && u.email.toLowerCase() === email));
             const nickname = (preferredNick || profile?.nickname || fbUser.displayName || (isAdminEmail ? ADMIN_NICK : (email.split('@')[0] || 'User'))).trim();
             const role = isAdminEmail ? 'admin' : (profile?.role || 'user');
-
             const colRef = getCompatCol('users');
             if (colRef) {
-                try {
-                    await colRef.doc(fbUser.uid).set({
-                        uid: fbUser.uid,
-                        email: fbUser.email,
-                        nickname,
-                        role,
-                        updatedAt: new Date().toISOString()
-                    }, { merge: true });
-                } catch (err) {
-                    console.warn('User profile sync warning:', err);
-                }
+                try { await colRef.doc(fbUser.uid).set({ uid: fbUser.uid, email: fbUser.email, nickname, role, updatedAt: new Date().toISOString() }, { merge: true }); } catch {}
             }
-
             state.currentUser = { id: fbUser.uid, uid: fbUser.uid, email: fbUser.email, nickname, role };
             safeSetLocal(SESSION_KEY, nickname);
             renderAll();
@@ -458,75 +370,44 @@
         async function initApp() {
             applyStaticTranslations();
             populateStatusFilter();
-
-            if (!window.firebase?.firestore) {
-                setSyncIndicator(false, 'SDK error');
-                return;
-            }
-
+            if (!window.firebase?.firestore) { setSyncIndicator(false, 'SDK error'); return; }
             if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
             const compatDb = firebase.firestore();
             const compatAuth = firebase.auth();
             window.db = compatDb;
             window.auth = compatAuth;
-
             try { await compatDb.enablePersistence({ synchronizeTabs: true }); } catch {}
 
             compatAuth.onAuthStateChanged(async (fbUser) => {
-                if (fbUser && !fbUser.isAnonymous) {
-                    await syncFirebaseAuthUser(fbUser);
-                } else {
+                if (fbUser && !fbUser.isAnonymous) await syncFirebaseAuthUser(fbUser);
+                else {
                     state.currentUser = null;
                     renderHeaderAndStats();
-                    if (!fbUser) {
-                        try { await compatAuth.signInAnonymously(); } catch (err) {
-                            console.warn('Anonymous auth warning:', err);
-                        }
-                    }
+                    if (!fbUser) { try { await compatAuth.signInAnonymously(); } catch {} }
                 }
             });
 
-            const collections = ['users', 'countries', 'cities', 'companies', 'manufacturers', 'models', 'vehicles', 'photos', 'modelSuggestions', 'vehicleCorrections'];
-
+            const collections = ['users','countries','cities','companies','divisions','manufacturers','models','vehicles','photos'];
             collections.forEach(colName => {
                 const colRef = compatDb.collection('artifacts').doc(appId).collection('public').doc('data').collection(colName);
-                colRef.onSnapshot(
-                    { includeMetadataChanges: true },
-                    (snap) => {
-                        state[colName] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                        safeSetLocal(LOCAL_DB_PREFIX + colName, state[colName]);
-                        setSyncIndicator(!snap.metadata.fromCache, snap.metadata.fromCache ? 'Cache' : 'Live sync');
-
-                        const fbUser = compatAuth.currentUser;
-                        if (fbUser && !fbUser.isAnonymous) {
-                            const email = (fbUser.email || '').toLowerCase();
-                            const profile = state.users.find(u => u.uid === fbUser.uid || (u.email && u.email.toLowerCase() === email));
-                            if (profile) {
-                                state.currentUser = {
-                                    id: fbUser.uid,
-                                    uid: fbUser.uid,
-                                    email: fbUser.email,
-                                    nickname: profile.nickname || state.currentUser?.nickname || fbUser.displayName || email,
-                                    role: email === ADMIN_EMAIL.toLowerCase() ? 'admin' : (profile.role || 'user')
-                                };
-                            }
+                colRef.onSnapshot({ includeMetadataChanges: true }, (snap) => {
+                    state[colName] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    safeSetLocal(LOCAL_DB_PREFIX + colName, state[colName]);
+                    setSyncIndicator(!snap.metadata.fromCache, snap.metadata.fromCache ? 'Cache' : 'Live sync');
+                    const fbUser = compatAuth.currentUser;
+                    if (fbUser && !fbUser.isAnonymous) {
+                        const email = (fbUser.email || '').toLowerCase();
+                        const profile = state.users.find(u => u.uid === fbUser.uid || (u.email && u.email.toLowerCase() === email));
+                        if (profile) {
+                            state.currentUser = { id: fbUser.uid, uid: fbUser.uid, email: fbUser.email, nickname: profile.nickname || state.currentUser?.nickname || email, role: email === ADMIN_EMAIL.toLowerCase() ? 'admin' : (profile.role || 'user') };
                         }
-
-                        if (state.isModalOpen) {
-                            renderHeaderAndStats();
-                        } else {
-                            renderAll();
-                        }
-                    },
-                    (err) => {
-                        console.warn(`Snapshot error on ${colName}:`, err);
-                        if (colName !== 'users') setSyncIndicator(false, 'Rules / offline');
-                        if (!state[colName]?.length) {
-                            state[colName] = safeGetLocal(LOCAL_DB_PREFIX + colName, []);
-                        }
-                        renderHeaderAndStats();
                     }
-                );
+                    if (state.isModalOpen) renderHeaderAndStats(); else renderAll();
+                }, (err) => {
+                    console.warn(`Snapshot error on ${colName}:`, err);
+                    if (!state[colName]?.length) state[colName] = safeGetLocal(LOCAL_DB_PREFIX + colName, []);
+                    renderHeaderAndStats();
+                });
             });
         }
 
@@ -537,12 +418,9 @@
             const gSearch = document.getElementById('globalSearch');
             if (gSearch) gSearch.placeholder = t('search_placeholder');
             document.querySelectorAll('.lang-btn').forEach(btn => {
-                btn.className = btn.dataset.lang === currentLang
-                    ? 'lang-btn px-1.5 py-1 rounded bg-white text-blue-700 shadow-sm transition-colors'
-                    : 'lang-btn px-1.5 py-1 rounded text-slate-500 hover:text-slate-800 transition-colors';
+                btn.className = btn.dataset.lang === currentLang ? 'lang-btn px-1.5 py-1 rounded bg-white text-blue-700 shadow-sm' : 'lang-btn px-1.5 py-1 rounded text-slate-500 hover:text-slate-800';
             });
         }
-
         function populateStatusFilter() {
             const sel = document.getElementById('dbFilterStatus');
             if (!sel) return;
@@ -550,15 +428,7 @@
             sel.innerHTML = `<option value="">${escapeHtml(t('any_status'))}</option>` + STATUSES.map(s => `<option value="${s.id}">${escapeHtml(getStatusLabel(s))}</option>`).join('');
             sel.value = prev;
         }
-
-        function setLanguage(lang) {
-            if (!['uk', 'ru', 'en', 'pl', 'de'].includes(lang)) return;
-            currentLang = lang;
-            safeSetLocal(LANG_KEY, lang);
-            applyStaticTranslations();
-            populateStatusFilter();
-            renderAll();
-        }
+        function setLanguage(lang) { currentLang = lang; safeSetLocal(LANG_KEY, lang); applyStaticTranslations(); populateStatusFilter(); renderAll(); }
 
         function navigate(view, id = null) {
             if (view === 'moderation' && !isAdmin() && !canEditAnyCity()) { showToast('Доступ заборонено', true); return; }
@@ -571,113 +441,68 @@
             }
             document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
             document.getElementById(`view-${view}`)?.classList.remove('hidden');
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                const active = btn.dataset.view === view || ((view === 'cityDetail' || view === 'companyDetail') && btn.dataset.view === 'cities') || ((view === 'vehicleDetail' || view === 'modelDetail') && btn.dataset.view === 'database');
-                btn.className = active
-                    ? 'nav-btn px-3 py-1.5 rounded-md font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 bg-blue-50 text-blue-700'
-                    : 'nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 text-slate-600 hover:bg-slate-100';
-            });
             renderAll();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
-
-        function handleGlobalSearch(val) {
-            state.searchQuery = (val || '').trim().toLowerCase();
-            renderAll();
-        }
+        function handleGlobalSearch(val) { state.searchQuery = (val || '').trim().toLowerCase(); renderAll(); }
 
         function renderHeaderAndStats() {
             renderAuthHeader();
-            renderModerationNavBadge();
-            const el = document.getElementById('footerStats');
-            if (el) {
-                el.textContent = `${t('stat_countries')}: ${getAllCountryNames().length} • ${t('stat_cities')}: ${state.cities.length} • ${t('stat_ps')}: ${state.vehicles.length} • ${t('stat_models')}: ${state.models.length} • ${t('stat_photos')}: ${getApprovedPhotos().length}`;
+            const btn = document.getElementById('navModerationBtn');
+            const badge = document.getElementById('moderationBadge');
+            if (btn && badge) {
+                const allowed = isAdmin() || canEditAnyCity();
+                btn.classList.toggle('hidden', !allowed);
+                const n = getPendingPhotosForModerator().length;
+                badge.textContent = n;
+                badge.classList.toggle('hidden', n === 0);
             }
+            const el = document.getElementById('footerStats');
+            if (el) el.textContent = `${t('stat_countries')}: ${getAllCountryNames().length} • ${t('stat_cities')}: ${state.cities.length} • ${t('stat_ps')}: ${state.vehicles.length} • ${t('stat_models')}: ${state.models.length} • ${t('stat_photos')}: ${getApprovedPhotos().length}`;
         }
 
         function renderAll() {
             renderHeaderAndStats();
-            const map = {
-                cities: renderCitiesView, cityDetail: renderCityDetailView, companyDetail: renderCompanyDetailView,
-                vehicleDetail: renderVehicleDetailView, modelDetail: renderModelDetailView, database: renderDatabaseView,
-                models: renderModelsView, gallery: renderGalleryView, statuses: renderStatusesView, moderation: renderModerationView
-            };
-            map[state.currentView]?.();
-        }
-
-        function renderModerationNavBadge() {
-            const btn = document.getElementById('navModerationBtn');
-            const badge = document.getElementById('moderationBadge');
-            if (!btn || !badge) return;
-            if (!isAdmin() && !canEditAnyCity()) { btn.classList.add('hidden'); return; }
-            btn.classList.remove('hidden');
-            const n = getPendingPhotosForModerator().length;
-            badge.textContent = n;
-            badge.classList.toggle('hidden', n === 0);
+            ({ cities: renderCitiesView, cityDetail: renderCityDetailView, companyDetail: renderCompanyDetailView, vehicleDetail: renderVehicleDetailView, modelDetail: renderModelDetailView, database: renderDatabaseView, models: renderModelsView, gallery: renderGalleryView, statuses: renderStatusesView, moderation: renderModerationView })[state.currentView]?.();
         }
 
         function renderAuthHeader() {
             const area = document.getElementById('authHeaderArea');
             if (!area) return;
             if (state.currentUser) {
-                const roleBadge = isAdmin() ? '<span class="px-1.5 py-0.5 text-[10px] font-bold uppercase rounded bg-amber-100 text-amber-800 border border-amber-200">ADMIN</span>' : '';
                 area.innerHTML = `
-                    <button type="button" onclick="openMyUploadsModal()" class="px-2.5 py-1.5 text-xs font-semibold rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">${escapeHtml(t('btn_my_uploads'))}</button>
-                    <div class="hidden md:flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 px-2.5 py-1.5 rounded-md border border-slate-200">
-                        <i class="fa-solid fa-user text-slate-400"></i><span>${escapeHtml(state.currentUser.nickname)}</span>${roleBadge}
-                    </div>
-                    <button type="button" onclick="logout()" class="px-2.5 py-1.5 text-xs font-semibold rounded-md border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600">${escapeHtml(t('btn_logout'))}</button>
+                    <button type="button" onclick="openMyUploadsModal()" class="px-2.5 py-1.5 text-xs font-semibold rounded-md border bg-white text-slate-700">${escapeHtml(t('btn_my_uploads'))}</button>
+                    <span class="hidden md:inline text-xs font-semibold bg-slate-100 px-2.5 py-1.5 rounded-md border">${escapeHtml(state.currentUser.nickname)}${isAdmin() ? ' · ADMIN' : ''}</span>
+                    <button type="button" onclick="logout()" class="px-2.5 py-1.5 text-xs font-semibold rounded-md border text-slate-600 hover:text-rose-600">${escapeHtml(t('btn_logout'))}</button>
                 `;
             } else {
-                area.innerHTML = `
-                    <button type="button" onclick="openAuthModal('login')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-700 hover:bg-blue-800 text-white">${escapeHtml(t('btn_login'))}</button>
-                    <button type="button" onclick="openAuthModal('register')" class="hidden sm:inline-block px-3 py-1.5 text-xs font-semibold rounded-md border border-slate-300 text-slate-700 hover:bg-slate-100">${escapeHtml(t('btn_register'))}</button>
-                `;
+                area.innerHTML = `<button type="button" onclick="openAuthModal('login')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-blue-700 text-white">${escapeHtml(t('btn_login'))}</button>`;
             }
         }
 
         function openAuthModal(mode = 'login') {
             const isLogin = mode === 'login';
             openModal(isLogin ? t('modal_login') : t('modal_register'), `
-                <form onsubmit="handleAuthSubmit(event, '${mode}')" class="space-y-3">
-                    ${!isLogin ? `<div><label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_nick'))}</label><input id="authNick" required type="text" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"></div>` : ''}
-                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">Email</label><input id="authEmail" required type="email" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"></div>
-                    <div><label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_pass'))}</label><input id="authPass" required minlength="6" type="password" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"></div>
-                    <button type="submit" class="w-full py-2 text-sm font-bold rounded-md bg-blue-700 hover:bg-blue-800 text-white">${escapeHtml(isLogin ? t('btn_login') : t('btn_register'))}</button>
+                <form onsubmit="handleAuthSubmit(event,'${mode}')" class="space-y-3">
+                    ${!isLogin ? `<input id="authNick" required type="text" placeholder="${escapeHtml(t('label_nick'))}" class="w-full px-3 py-2 text-sm border rounded-md">` : ''}
+                    <input id="authEmail" required type="email" placeholder="Email" class="w-full px-3 py-2 text-sm border rounded-md">
+                    <input id="authPass" required minlength="6" type="password" placeholder="${escapeHtml(t('label_pass'))}" class="w-full px-3 py-2 text-sm border rounded-md">
+                    <button type="submit" class="w-full py-2 text-sm font-bold rounded-md bg-blue-700 text-white">${escapeHtml(isLogin ? t('btn_login') : t('btn_register'))}</button>
                 </form>
             `, 'max-w-sm');
         }
-
         async function handleAuthSubmit(e, mode) {
             e.preventDefault();
             const email = document.getElementById('authEmail').value.trim();
             const pass = document.getElementById('authPass').value;
             const nick = document.getElementById('authNick')?.value.trim() || '';
             try {
-                if (mode === 'login') {
-                    const cred = await window.auth.signInWithEmailAndPassword(email, pass);
-                    await syncFirebaseAuthUser(cred.user);
-                    closeModal();
-                    showToast(`${t('toast_welcome')}, ${state.currentUser?.nickname || email}!`);
-                } else {
-                    if (state.users.some(u => normNick(u.nickname) === normNick(nick))) { showToast(t('toast_nick_taken'), true); return; }
-                    const cred = await window.auth.createUserWithEmailAndPassword(email, pass);
-                    try { await cred.user.updateProfile({ displayName: nick }); } catch {}
-                    await syncFirebaseAuthUser(cred.user, nick);
-                    closeModal();
-                    showToast(`${nick}: ${t('toast_acc_created')}`);
-                }
-            } catch (err) {
-                showToast(err?.message || t('toast_bad_creds'), true);
-            }
+                if (mode === 'login') { const cred = await window.auth.signInWithEmailAndPassword(email, pass); await syncFirebaseAuthUser(cred.user); }
+                else { const cred = await window.auth.createUserWithEmailAndPassword(email, pass); await syncFirebaseAuthUser(cred.user, nick); }
+                closeModal();
+            } catch (err) { showToast(err?.message || t('toast_bad_creds'), true); }
         }
-
-        async function logout() {
-            try { await window.auth?.signOut(); await window.auth?.signInAnonymously(); } catch {}
-            state.currentUser = null;
-            renderAll();
-            showToast(t('toast_logged_out'));
-        }
+        async function logout() { await window.auth?.signOut(); await window.auth?.signInAnonymously(); state.currentUser = null; renderAll(); }
 
         function renderCitiesView() {
             const countrySel = document.getElementById('citiesFilterCountry');
@@ -685,116 +510,57 @@
             const countries = getAllCountryNames();
             countrySel.innerHTML = `<option value="">${escapeHtml(t('all_countries'))}</option>` + countries.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
             countrySel.value = countries.includes(prev) ? prev : '';
-
-            document.getElementById('citiesHeaderActions').innerHTML = isAdmin()
-                ? `<button type="button" onclick="openCityModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-blue-700 text-white"><i class="fa-solid fa-plus mr-1"></i>${escapeHtml(t('btn_add_city'))}</button>
-                   <button type="button" onclick="openCompanyModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-emerald-600 text-white"><i class="fa-solid fa-building mr-1"></i>${escapeHtml(t('btn_add_company'))}</button>`
-                : '';
-
+            document.getElementById('citiesHeaderActions').innerHTML = isAdmin() ? `<button onclick="openCityModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-blue-700 text-white">+ ${escapeHtml(t('btn_add_city'))}</button><button onclick="openCompanyModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-emerald-600 text-white">+ ${escapeHtml(t('btn_add_company'))}</button>` : '';
             const q = state.searchQuery;
             const cities = state.cities.filter(c => (!countrySel.value || c.country === countrySel.value) && (!q || `${c.title} ${c.country || ''} ${c.description || ''}`.toLowerCase().includes(q)));
-            const listEl = document.getElementById('citiesList');
-            if (!cities.length) {
-                listEl.innerHTML = `<div class="bg-white border border-slate-200 rounded-lg p-12 text-center text-sm text-slate-400">${escapeHtml(t('no_cities_title'))}</div>`;
-                return;
-            }
-            listEl.innerHTML = cities.map(city => {
+            document.getElementById('citiesList').innerHTML = cities.length ? cities.map(city => {
                 const photos = getApprovedPhotos().filter(p => p.cityId === city.id);
-                const randPhoto = photos[0] || null;
-                const editors = Array.isArray(city.editors) ? city.editors : [];
                 const sid = escapeJsArg(city.id);
-                return `
-                    <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden flex flex-col md:flex-row">
-                        <div class="flex-1 p-5 space-y-3">
-                            <div class="flex items-start justify-between gap-2">
-                                <button type="button" onclick="navigate('cityDetail','${sid}')" class="text-lg font-bold text-blue-700 hover:underline">${escapeHtml(city.title)}</button>
-                                <span class="text-xs text-slate-500">${state.vehicles.filter(v => v.cityId === city.id).length} ${escapeHtml(t('word_ps'))} • ${photos.length} ${escapeHtml(t('word_photo'))}</span>
-                            </div>
-                            <p class="text-sm text-slate-600">${escapeHtml(city.description || t('desc_missing'))}</p>
-                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
-                                <div><span class="font-semibold text-slate-500">${escapeHtml(t('local_editors'))}</span> ${editors.length ? editors.map(e => `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 ml-1">${escapeHtml(e)}</span>`).join('') : `<span class="text-slate-400 italic">${escapeHtml(t('not_assigned'))}</span>`}</div>
-                                ${isAdmin() ? `<div class="flex gap-1.5"><button type="button" onclick="openEditorsModal('${sid}')" class="px-2.5 py-1 rounded border border-blue-200 bg-blue-50 text-blue-700 font-semibold">${escapeHtml(t('btn_editors'))}</button><button type="button" onclick="openCityModal('${sid}')" class="px-2 py-1 rounded border border-slate-200"><i class="fa-solid fa-pen"></i></button><button type="button" onclick="confirmDeleteCity('${sid}')" class="px-2 py-1 rounded border border-rose-200 text-rose-600"><i class="fa-solid fa-trash"></i></button></div>` : ''}
-                            </div>
-                        </div>
-                        <div onclick="${randPhoto ? `openPhotoLightbox('${escapeJsArg(randPhoto.id)}')` : `navigate('cityDetail','${sid}')`}" class="md:w-72 h-48 md:h-auto bg-slate-100 cursor-pointer flex items-center justify-center overflow-hidden">
-                            ${randPhoto ? `<img src="${escapeHtml(randPhoto.url)}" class="w-full h-full object-cover">` : `<span class="text-xs text-slate-400">${escapeHtml(t('no_photo'))}</span>`}
-                        </div>
-                    </div>
-                `;
-            }).join('');
+                return `<div class="bg-white border rounded-lg shadow-sm overflow-hidden flex flex-col md:flex-row"><div class="flex-1 p-5 space-y-2"><div class="flex justify-between"><button onclick="navigate('cityDetail','${sid}')" class="text-lg font-bold text-blue-700 hover:underline">${escapeHtml(city.title)}</button><span class="text-xs text-slate-500">${escapeHtml(city.country || '')} · ${state.vehicles.filter(v => v.cityId === city.id).length} ПС</span></div><p class="text-sm text-slate-600">${escapeHtml(city.description || t('desc_missing'))}</p><div class="flex items-center justify-between pt-2 border-t text-xs"><div class="text-slate-500">${escapeHtml(t('local_editors'))} ${(city.editors || []).join(', ') || t('not_assigned')}</div>${isAdmin() ? `<div class="flex gap-1.5"><button onclick="openEditorsModal('${sid}')" class="px-2 py-1 rounded bg-blue-50 text-blue-700 font-semibold">${escapeHtml(t('btn_editors'))}</button><button onclick="openCityModal('${sid}')" class="px-2 py-1 rounded border"><i class="fa-solid fa-pen"></i></button><button onclick="confirmDeleteCity('${sid}')" class="px-2 py-1 rounded border text-rose-600"><i class="fa-solid fa-trash"></i></button></div>` : ''}</div></div><div class="md:w-72 h-48 md:h-auto bg-slate-100 flex items-center justify-center overflow-hidden">${photos[0] ? `<img src="${escapeHtml(photos[0].url)}" class="w-full h-full object-cover">` : `<span class="text-xs text-slate-400">${escapeHtml(t('no_photo'))}</span>`}</div></div>`;
+            }).join('') : `<div class="bg-white border rounded-lg p-12 text-center text-sm text-slate-400">${escapeHtml(t('no_cities_title'))}</div>`;
         }
 
         function openCityModal(cityId = null) {
-            if (!isAdmin()) return;
             const city = cityId ? state.cities.find(c => c.id === cityId) : null;
             openModal(city ? t('modal_edit_city') : t('modal_new_city'), `
-                <form onsubmit="handleCitySubmit(event, ${city ? `'${escapeJsArg(city.id)}'` : 'null'})" class="space-y-3">
-                    <input id="cityTitleInput" required type="text" value="${escapeHtml(city?.title || '')}" placeholder="${escapeHtml(t('ph_city_name'))}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md">
-                    <input id="cityCountryInput" required type="text" value="${escapeHtml(city?.country || '')}" placeholder="${escapeHtml(t('ph_country'))}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md">
-                    <textarea id="cityDescInput" rows="3" placeholder="${escapeHtml(t('ph_city_desc'))}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md">${escapeHtml(city?.description || '')}</textarea>
-                    <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs rounded-md border">${escapeHtml(t('btn_cancel'))}</button><button type="submit" class="px-4 py-2 text-xs font-bold rounded-md bg-blue-700 text-white">${escapeHtml(t('btn_save'))}</button></div>
+                <form onsubmit="handleCitySubmit(event,${city ? `'${escapeJsArg(city.id)}'` : 'null'})" class="space-y-3">
+                    <input id="cityTitleInput" required type="text" value="${escapeHtml(city?.title || '')}" placeholder="${escapeHtml(t('ph_city_name'))}" class="w-full px-3 py-2 text-sm border rounded-md">
+                    <input id="cityCountryInput" required type="text" value="${escapeHtml(city?.country || '')}" placeholder="${escapeHtml(t('ph_country'))}" class="w-full px-3 py-2 text-sm border rounded-md">
+                    <textarea id="cityDescInput" rows="3" placeholder="${escapeHtml(t('ph_city_desc'))}" class="w-full px-3 py-2 text-sm border rounded-md">${escapeHtml(city?.description || '')}</textarea>
+                    <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button type="submit" class="px-4 py-2 text-xs font-bold bg-blue-700 text-white rounded-md">${escapeHtml(t('btn_save'))}</button></div>
                 </form>
             `);
         }
-
         async function handleCitySubmit(e, cityId) {
             e.preventDefault();
             const title = document.getElementById('cityTitleInput').value.trim();
             const country = document.getElementById('cityCountryInput').value.trim();
             const description = document.getElementById('cityDescInput').value.trim();
-            try {
-                if (!state.countries.some(c => normNick(c.name) === normNick(country))) {
-                    await dbCreate('countries', { name: country, createdAt: new Date().toISOString() });
-                }
-                if (cityId) { await dbUpdate('cities', cityId, { title, country, description }); showToast(t('toast_city_updated')); }
-                else { await dbCreate('cities', { title, country, description, editors: [], editorUids: [], createdAt: new Date().toISOString() }); showToast(t('toast_city_created')); }
-                closeModal();
-            } catch (err) { showToast('Помилка збереження у Firestore', true); }
+            if (cityId) { await dbUpdate('cities', cityId, { title, country, description }); showToast(t('toast_city_updated')); }
+            else { await dbCreate('cities', { title, country, description, editors: [], editorUids: [], createdAt: new Date().toISOString() }); showToast(t('toast_city_created')); }
+            closeModal();
         }
-
-        function confirmDeleteCity(cityId) {
-            openModal(t('modal_delete_city'), `<div class="flex justify-end gap-2"><button onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button onclick="executeDeleteCity('${escapeJsArg(cityId)}')" class="px-4 py-2 text-xs font-bold bg-rose-600 text-white rounded-md">${escapeHtml(t('btn_delete'))}</button></div>`, 'max-w-sm');
-        }
-
-        async function executeDeleteCity(cityId) {
-            try { await dbDelete('cities', cityId); closeModal(); if (state.activeCityId === cityId) navigate('cities'); showToast(t('toast_city_deleted')); }
-            catch { showToast('Помилка видалення', true); }
-        }
+        function confirmDeleteCity(cityId) { openModal(t('modal_delete_city'), `<div class="flex justify-end gap-2"><button onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button onclick="executeDeleteCity('${escapeJsArg(cityId)}')" class="px-4 py-2 text-xs font-bold bg-rose-600 text-white rounded-md">${escapeHtml(t('btn_delete'))}</button></div>`, 'max-w-sm'); }
+        async function executeDeleteCity(cityId) { await dbDelete('cities', cityId); closeModal(); showToast(t('toast_city_deleted')); }
 
         function openEditorsModal(cityId) {
             const city = state.cities.find(c => c.id === cityId);
             if (!city) return;
-            const editors = Array.isArray(city.editors) ? city.editors : [];
-            const editorUids = Array.isArray(city.editorUids) ? city.editorUids : [];
+            const editors = city.editors || [], editorUids = city.editorUids || [];
             const users = state.users.filter(u => u.role !== 'admin');
-            openModal(`${t('modal_editors_title')} ${city.title}`, `
-                <div class="space-y-2 max-h-64 overflow-y-auto">
-                    ${users.length ? users.map(u => {
-                        const assigned = editorUids.includes(u.uid) || editors.some(n => normNick(n) === normNick(u.nickname));
-                        return `<div class="flex items-center justify-between p-2 border rounded-md"><span class="text-sm font-semibold">${escapeHtml(u.nickname)}</span><button type="button" onclick="toggleCityEditor('${escapeJsArg(city.id)}','${escapeJsArg(u.uid)}','${escapeJsArg(u.nickname)}')" class="px-3 py-1 text-xs font-semibold rounded ${assigned ? 'bg-rose-100 text-rose-700' : 'bg-blue-700 text-white'}">${escapeHtml(assigned ? t('btn_remove_editor') : t('btn_assign'))}</button></div>`;
-                    }).join('') : `<div class="text-xs text-slate-400 p-4 text-center">${escapeHtml(t('no_other_users'))}</div>`}
-                </div>
-            `);
+            openModal(`${t('modal_editors_title')} ${city.title}`, `<div class="space-y-2">${users.map(u => {
+                const assigned = editorUids.includes(u.uid) || editors.some(n => normNick(n) === normNick(u.nickname));
+                return `<div class="flex justify-between items-center p-2 border rounded-md"><span class="text-sm font-semibold">${escapeHtml(u.nickname)}</span><button onclick="toggleCityEditor('${escapeJsArg(city.id)}','${escapeJsArg(u.uid)}','${escapeJsArg(u.nickname)}')" class="px-3 py-1 text-xs font-semibold rounded ${assigned ? 'bg-rose-100 text-rose-700' : 'bg-blue-700 text-white'}">${escapeHtml(assigned ? t('btn_remove_editor') : t('btn_assign'))}</button></div>`;
+            }).join('') || `<div class="text-xs text-slate-400 text-center p-4">${escapeHtml(t('no_other_users'))}</div>`}</div>`);
         }
-
         async function toggleCityEditor(cityId, uid, nickname) {
             const city = state.cities.find(c => c.id === cityId);
             if (!city) return;
-            const editors = [...(city.editors || [])];
-            const editorUids = [...(city.editorUids || [])];
+            const editors = [...(city.editors || [])], editorUids = [...(city.editorUids || [])];
             const exists = editorUids.includes(uid) || editors.some(n => normNick(n) === normNick(nickname));
-            if (exists) {
-                await dbUpdate('cities', cityId, {
-                    editors: editors.filter(n => normNick(n) !== normNick(nickname)),
-                    editorUids: editorUids.filter(id => id !== uid)
-                });
-                showToast(`${nickname} ${t('toast_editor_removed')}`);
-            } else {
-                if (nickname && !editors.includes(nickname)) editors.push(nickname);
-                if (uid && !editorUids.includes(uid)) editorUids.push(uid);
-                await dbUpdate('cities', cityId, { editors, editorUids });
-                showToast(`${nickname} ${t('toast_editor_added')}`);
-            }
+            await dbUpdate('cities', cityId, exists
+                ? { editors: editors.filter(n => normNick(n) !== normNick(nickname)), editorUids: editorUids.filter(id => id !== uid) }
+                : { editors: [...new Set([...editors, nickname])], editorUids: [...new Set([...editorUids, uid])] });
             openEditorsModal(cityId);
         }
 
@@ -802,58 +568,145 @@
             const city = state.cities.find(c => c.id === state.activeCityId);
             if (!city) { navigate('cities'); return; }
             const canEdit = isLocalEditorOfCity(city.id);
+            const companies = state.companies.filter(co => co.cityId === city.id);
             const vehicles = state.vehicles.filter(v => v.cityId === city.id);
             const photos = getApprovedPhotos().filter(p => p.cityId === city.id);
             const sid = escapeJsArg(city.id);
             document.getElementById('cityDetailContent').innerHTML = `
-                <button onclick="navigate('cities')" class="text-xs font-semibold text-blue-700 hover:underline mb-2">← ${escapeHtml(t('btn_back_cities'))}</button>
-                <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm flex flex-wrap justify-between gap-4">
+                <button onclick="navigate('cities')" class="text-xs font-semibold text-blue-700 hover:underline">← ${escapeHtml(t('btn_back_cities'))}</button>
+                <div class="bg-white border rounded-lg p-5 shadow-sm flex flex-wrap justify-between gap-4">
                     <div><h1 class="text-2xl font-extrabold">${escapeHtml(city.title)}</h1><p class="text-sm text-slate-600 mt-1">${escapeHtml(city.description || t('desc_missing'))}</p></div>
-                    ${canEdit ? `<div class="flex gap-2"><button onclick="openVehicleModal(null,'${sid}')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-blue-700 text-white">+ ${escapeHtml(t('btn_add_ps'))}</button><button onclick="openPhotoUploadModal('${sid}')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-blue-50 text-blue-700 border border-blue-200">+ ${escapeHtml(t('btn_add_photo'))}</button></div>` : ''}
+                    ${canEdit ? `<div class="flex flex-wrap gap-2"><button onclick="openCompanyModal(null,'${sid}')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-emerald-600 text-white">+ ${escapeHtml(t('btn_add_company'))}</button><button onclick="openVehicleModal(null,'${sid}')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-blue-700 text-white">+ ${escapeHtml(t('btn_add_ps'))}</button><button onclick="openPhotoUploadModal('${sid}')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-blue-50 text-blue-700 border border-blue-200">+ ${escapeHtml(t('btn_add_photo'))}</button></div>` : ''}
                 </div>
-                <div class="bg-white border border-slate-200 rounded-lg shadow-sm overflow-hidden">${renderVehicleTableHtml(vehicles, false)}</div>
+                <div class="bg-white border rounded-lg p-4 shadow-sm">
+                    <h2 class="text-sm font-bold mb-2">Підприємства / депо (${companies.length})</h2>
+                    <div class="flex flex-wrap gap-2">${companies.map(co => `<button onclick="navigate('companyDetail','${escapeJsArg(co.id)}')" class="px-3 py-1.5 rounded-md border bg-slate-50 hover:bg-blue-50 text-xs font-semibold text-blue-700">${escapeHtml(co.name)}</button>`).join('') || '<span class="text-xs text-slate-400">Немає</span>'}</div>
+                </div>
+                <div class="bg-white border rounded-lg shadow-sm overflow-hidden">${renderVehicleTableHtml(vehicles, false)}</div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${photos.map(renderPhotoCardHtml).join('')}</div>
             `;
         }
 
-        const renderFleetBadge = (fleet, statusId) => {
-            const st = STATUS_MAP[statusId] || STATUS_MAP.unknown;
-            return fleet ? `<span class="fleet-badge" style="border-color:${st.border};color:${st.text};">${escapeHtml(fleet)}</span>` : '';
-        };
-
-        function resetDbFilters() {
-            ['dbFilterCity','dbFilterModel','dbFilterStatus','dbFilterDepot'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-            renderDatabaseView();
+        function renderCompanyDetailView() {
+            const co = state.companies.find(c => c.id === state.activeCompanyId);
+            if (!co) { navigate('cities'); return; }
+            const city = state.cities.find(c => c.id === co.cityId);
+            const divs = state.divisions.filter(d => d.companyId === co.id);
+            const vehicles = state.vehicles.filter(v => v.companyId === co.id || (v.cityId === co.cityId && v.depot === co.name));
+            const canEdit = isLocalEditorOfCity(co.cityId);
+            document.getElementById('companyDetailContent').innerHTML = `
+                <button onclick="navigate('cityDetail','${escapeJsArg(co.cityId)}')" class="text-xs font-semibold text-blue-700 hover:underline">← ${escapeHtml(city?.title || 'Місто')}</button>
+                <div class="bg-white border rounded-lg p-5 shadow-sm flex flex-wrap justify-between gap-4">
+                    <div class="space-y-1">
+                        <h1 class="text-2xl font-extrabold">${escapeHtml(co.name)}</h1>
+                        <div class="text-xs text-slate-500">Тип: <strong>${escapeHtml(co.type || 'Депо')}</strong> · Статус: <strong>${escapeHtml(co.status || 'Працює')}</strong> · Роки: <strong>${escapeHtml(co.years || '—')}</strong></div>
+                        <p class="text-sm text-slate-600">${escapeHtml(co.description || '')}</p>
+                    </div>
+                    ${canEdit ? `<div class="flex gap-2"><button onclick="openDivisionModal('${escapeJsArg(co.id)}')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-blue-700 text-white">+ ${escapeHtml(t('btn_add_division'))}</button><button onclick="openCompanyModal('${escapeJsArg(co.id)}','${escapeJsArg(co.cityId)}')" class="px-3 py-1.5 text-xs font-semibold rounded-md border">Редагувати</button></div>` : ''}
+                </div>
+                <div class="bg-white border rounded-lg p-4 shadow-sm">
+                    <h2 class="text-sm font-bold mb-2">Підрозділи (${divs.length})</h2>
+                    <div class="divide-y">${divs.map(d => `<div class="py-2 text-xs flex justify-between"><span class="font-semibold">${escapeHtml(d.name)}</span><span class="text-slate-500">${escapeHtml(d.type || '')} · ${escapeHtml(d.modes || '')}</span></div>`).join('') || '<div class="text-xs text-slate-400">Немає підрозділів</div>'}</div>
+                </div>
+                <div class="bg-white border rounded-lg shadow-sm overflow-hidden">${renderVehicleTableHtml(vehicles, false)}</div>
+            `;
         }
+
+        function openCompanyModal(companyId = null, preCityId = null) {
+            const co = companyId ? state.companies.find(c => c.id === companyId) : null;
+            const editable = getEditableCities();
+            const cityVal = co?.cityId || preCityId || editable[0]?.id || '';
+            openModal(co ? 'Редагувати підприємство' : t('modal_add_company'), `
+                <form onsubmit="handleCompanySubmit(event,${co ? `'${escapeJsArg(co.id)}'` : 'null'})" class="space-y-3">
+                    <select id="cCityId" class="w-full px-3 py-2 text-sm border rounded-md">${editable.map(c => `<option value="${escapeHtml(c.id)}" ${c.id===cityVal?'selected':''}>${escapeHtml(c.title)}</option>`).join('')}</select>
+                    <input id="cName" required type="text" value="${escapeHtml(co?.name || '')}" placeholder="${escapeHtml(t('label_company_name'))}" class="w-full px-3 py-2 text-sm border rounded-md">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="cType" type="text" value="${escapeHtml(co?.type || 'Депо')}" placeholder="Тип" class="px-3 py-2 text-sm border rounded-md">
+                        <input id="cYears" type="text" value="${escapeHtml(co?.years || '')}" placeholder="Роки роботи" class="px-3 py-2 text-sm border rounded-md">
+                    </div>
+                    <textarea id="cDesc" rows="2" placeholder="Опис" class="w-full px-3 py-2 text-sm border rounded-md">${escapeHtml(co?.description || '')}</textarea>
+                    <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button type="submit" class="px-4 py-2 text-xs font-bold bg-emerald-600 text-white rounded-md">${escapeHtml(t('btn_save'))}</button></div>
+                </form>
+            `);
+        }
+        async function handleCompanySubmit(e, companyId) {
+            e.preventDefault();
+            const cityId = document.getElementById('cCityId').value;
+            if (!isLocalEditorOfCity(cityId)) { showToast('Доступ заборонено', true); return; }
+            const payload = { cityId, name: document.getElementById('cName').value.trim(), type: document.getElementById('cType').value.trim(), years: document.getElementById('cYears').value.trim(), description: document.getElementById('cDesc').value.trim(), updatedAt: new Date().toISOString() };
+            if (companyId) await dbUpdate('companies', companyId, payload); else await dbCreate('companies', { ...payload, createdAt: new Date().toISOString() });
+            closeModal(); showToast(t('toast_company_added'));
+        }
+
+        function openDivisionModal(companyId) {
+            openModal(t('btn_add_division'), `
+                <form onsubmit="handleDivisionSubmit(event,'${escapeJsArg(companyId)}')" class="space-y-3">
+                    <input id="dName" required type="text" placeholder="Назва підрозділу" class="w-full px-3 py-2 text-sm border rounded-md">
+                    <input id="dType" type="text" placeholder="Тип (цех / колона)" class="w-full px-3 py-2 text-sm border rounded-md">
+                    <input id="dModes" type="text" placeholder="Види транспорту" class="w-full px-3 py-2 text-sm border rounded-md">
+                    <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button type="submit" class="px-4 py-2 text-xs font-bold bg-blue-700 text-white rounded-md">${escapeHtml(t('btn_save'))}</button></div>
+                </form>
+            `, 'max-w-sm');
+        }
+        async function handleDivisionSubmit(e, companyId) {
+            e.preventDefault();
+            await dbCreate('divisions', { companyId, name: document.getElementById('dName').value.trim(), type: document.getElementById('dType').value.trim(), modes: document.getElementById('dModes').value.trim(), createdAt: new Date().toISOString() });
+            closeModal(); showToast('Підрозділ додано');
+        }
+
+        const renderFleetBadge = (fleet, statusId) => { const st = STATUS_MAP[statusId] || STATUS_MAP.unknown; return fleet ? `<span class="fleet-badge" style="border-color:${st.border};color:${st.text};">${escapeHtml(fleet)}</span>` : ''; };
+        function resetDbFilters() { ['dbFilterCity','dbFilterModel','dbFilterStatus','dbFilterDepot'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; }); renderDatabaseView(); }
         function filterByStatusFromLegend(statusId) { navigate('database'); document.getElementById('dbFilterStatus').value = statusId; renderDatabaseView(); }
 
         function renderDatabaseView() {
-            const citySel = document.getElementById('dbFilterCity');
-            const prevC = citySel.value;
+            const citySel = document.getElementById('dbFilterCity'), prevC = citySel.value;
             citySel.innerHTML = `<option value="">${escapeHtml(t('all_cities'))}</option>` + state.cities.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('');
             citySel.value = prevC;
-            const modelSel = document.getElementById('dbFilterModel');
-            const prevM = modelSel.value;
+            const modelSel = document.getElementById('dbFilterModel'), prevM = modelSel.value;
             modelSel.innerHTML = `<option value="">${escapeHtml(t('all_models'))}</option>` + state.models.map(m => `<option value="${escapeHtml(m.name)}">${escapeHtml(m.name)}</option>`).join('');
             modelSel.value = prevM;
             document.getElementById('dbHeaderActions').innerHTML = canEditAnyCity() ? `<button onclick="openVehicleModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-blue-700 text-white">+ ${escapeHtml(t('btn_add_ps_record'))}</button>` : '';
-            const fDepot = document.getElementById('dbFilterDepot').value.trim().toLowerCase();
-            const fStatus = document.getElementById('dbFilterStatus').value;
-            const q = state.searchQuery;
-            const rows = state.vehicles.filter(v => (!citySel.value || v.cityId === citySel.value) && (!modelSel.value || v.model === modelSel.value) && (!fStatus || v.status === fStatus) && (!fDepot || (v.depot || '').toLowerCase().includes(fDepot)) && (!q || `${v.fleetNumber} ${v.plate || ''} ${v.model || ''} ${v.depot || ''}`.toLowerCase().includes(q)));
+            const fDepot = document.getElementById('dbFilterDepot').value.trim().toLowerCase(), fStatus = document.getElementById('dbFilterStatus').value, q = state.searchQuery;
+            const rows = state.vehicles.filter(v => (!citySel.value || v.cityId === citySel.value) && (!modelSel.value || v.model === modelSel.value) && (!fStatus || v.status === fStatus) && (!fDepot || (v.depot || '').toLowerCase().includes(fDepot)) && (!q || `${v.fleetNumber} ${v.plate || ''} ${v.model || ''} ${v.depot || ''} ${v.vin || ''}`.toLowerCase().includes(q)));
             document.getElementById('dbCount').textContent = rows.length;
             document.getElementById('dbTableContainer').innerHTML = renderVehicleTableHtml(rows, true);
         }
 
         function renderVehicleTableHtml(vehicles, showCityCol = true) {
             if (!vehicles.length) return `<div class="p-10 text-center text-sm text-slate-400">${escapeHtml(t('no_records'))}</div>`;
-            return `<div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b text-[11px] uppercase text-slate-500"><tr><th class="px-4 py-2.5">${escapeHtml(t('th_num'))}</th><th class="px-4 py-2.5">${escapeHtml(t('th_plate'))}</th><th class="px-4 py-2.5">${escapeHtml(t('th_model'))}</th>${showCityCol ? `<th class="px-4 py-2.5">${escapeHtml(t('th_city'))}</th>` : ''}<th class="px-4 py-2.5">${escapeHtml(t('th_depot'))}</th><th class="px-4 py-2.5">${escapeHtml(t('th_year'))}</th><th class="px-4 py-2.5">${escapeHtml(t('th_status'))}</th><th class="px-4 py-2.5 text-right">${escapeHtml(t('th_actions'))}</th></tr></thead><tbody class="divide-y divide-slate-100">${vehicles.map(v => {
-                const city = state.cities.find(c => c.id === v.cityId);
-                const st = STATUS_MAP[v.status] || STATUS_MAP.unknown;
-                const canEdit = isLocalEditorOfCity(v.cityId);
-                const vid = escapeJsArg(v.id);
-                return `<tr class="hover:bg-slate-50"><td class="px-4 py-2.5"><button onclick="navigate('vehicleDetail','${vid}')">${renderFleetBadge(v.fleetNumber, v.status)}</button></td><td class="px-4 py-2.5 font-mono text-xs">${escapeHtml(v.plate || '—')}</td><td class="px-4 py-2.5 font-medium">${escapeHtml(v.model || '—')}</td>${showCityCol ? `<td class="px-4 py-2.5">${city ? `<button onclick="navigate('cityDetail','${escapeJsArg(city.id)}')" class="text-blue-700 hover:underline">${escapeHtml(city.title)}</button>` : '—'}</td>` : ''}<td class="px-4 py-2.5 text-xs">${escapeHtml(v.depot || '—')}</td><td class="px-4 py-2.5 text-xs">${escapeHtml(v.year || '—')}</td><td class="px-4 py-2.5 text-xs font-semibold" style="color:${st.text}">${escapeHtml(getStatusLabel(st))}</td><td class="px-4 py-2.5 text-right">${canEdit ? `<button onclick="openVehicleModal('${vid}')" class="p-1.5 text-slate-400 hover:text-blue-700"><i class="fa-solid fa-pen text-xs"></i></button><button onclick="deleteVehicle('${vid}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>` : '—'}</td></tr>`;
+            return `<div class="overflow-x-auto"><table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b text-[11px] uppercase text-slate-500"><tr><th class="px-4 py-2.5">${escapeHtml(t('th_num'))}</th><th class="px-4 py-2.5">${escapeHtml(t('th_plate'))}</th><th class="px-4 py-2.5">${escapeHtml(t('th_model'))}</th>${showCityCol ? `<th class="px-4 py-2.5">${escapeHtml(t('th_city'))}</th>` : ''}<th class="px-4 py-2.5">${escapeHtml(t('th_depot'))}</th><th class="px-4 py-2.5">${escapeHtml(t('th_year'))}</th><th class="px-4 py-2.5">${escapeHtml(t('th_status'))}</th><th class="px-4 py-2.5 text-right">${escapeHtml(t('th_actions'))}</th></tr></thead><tbody class="divide-y">${vehicles.map(v => {
+                const city = state.cities.find(c => c.id === v.cityId), st = STATUS_MAP[v.status] || STATUS_MAP.unknown, canEdit = isLocalEditorOfCity(v.cityId), vid = escapeJsArg(v.id);
+                return `<tr class="hover:bg-slate-50"><td class="px-4 py-2.5"><button onclick="navigate('vehicleDetail','${vid}')">${renderFleetBadge(v.fleetNumber, v.status)}</button></td><td class="px-4 py-2.5 font-mono text-xs">${escapeHtml(v.plate || '—')}</td><td class="px-4 py-2.5"><button onclick="navigate('modelDetail','${escapeJsArg(v.model)}')" class="font-medium hover:text-blue-700 hover:underline">${escapeHtml(v.model || '—')}</button></td>${showCityCol ? `<td class="px-4 py-2.5">${city ? `<button onclick="navigate('cityDetail','${escapeJsArg(city.id)}')" class="text-blue-700 hover:underline">${escapeHtml(city.title)}</button>` : '—'}</td>` : ''}<td class="px-4 py-2.5 text-xs">${escapeHtml(v.depot || '—')}</td><td class="px-4 py-2.5 text-xs">${escapeHtml(v.builtDate || v.year || '—')}</td><td class="px-4 py-2.5 text-xs font-semibold" style="color:${st.text}">${escapeHtml(getStatusLabel(st))}</td><td class="px-4 py-2.5 text-right">${canEdit ? `<button onclick="openVehicleModal('${vid}')" class="p-1.5 text-slate-400 hover:text-blue-700"><i class="fa-solid fa-pen text-xs"></i></button><button onclick="deleteVehicle('${vid}')" class="p-1.5 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>` : '—'}</td></tr>`;
             }).join('')}</tbody></table></div>`;
+        }
+
+        function renderVehicleDetailView() {
+            const v = state.vehicles.find(x => x.id === state.activeVehicleId);
+            if (!v) { navigate('database'); return; }
+            const city = state.cities.find(c => c.id === v.cityId);
+            const st = STATUS_MAP[v.status] || STATUS_MAP.unknown;
+            const history = Array.isArray(v.history) ? v.history : [];
+            document.getElementById('vehicleDetailContent').innerHTML = `
+                <button onclick="navigate('database')" class="text-xs font-semibold text-blue-700 hover:underline">← База ПС</button>
+                <div class="bg-white border rounded-lg p-5 shadow-sm space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">${renderFleetBadge(v.fleetNumber, v.status)}<div><h1 class="text-xl font-extrabold">${escapeHtml(v.model || '—')}</h1><div class="text-xs text-slate-500">${escapeHtml(city?.title || '')} · ${escapeHtml(v.depot || '')}</div></div></div>
+                        ${isLocalEditorOfCity(v.cityId) ? `<button onclick="openVehicleModal('${escapeJsArg(v.id)}')" class="px-3 py-1.5 text-xs font-bold rounded-md bg-blue-700 text-white">Редагувати</button>` : ''}
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                        <div class="p-3 bg-slate-50 rounded border"><div class="text-slate-400">Виробник</div><div class="font-semibold">${escapeHtml(v.manufacturer || '—')}</div></div>
+                        <div class="p-3 bg-slate-50 rounded border"><div class="text-slate-400">Дата випуску</div><div class="font-semibold">${escapeHtml(v.builtDate || v.year || '—')}</div></div>
+                        <div class="p-3 bg-slate-50 rounded border"><div class="text-slate-400">Заводський №</div><div class="font-mono font-semibold">${escapeHtml(v.factoryNumber || '—')}</div></div>
+                        <div class="p-3 bg-slate-50 rounded border"><div class="text-slate-400">VIN</div><div class="font-mono font-semibold">${escapeHtml(v.vin || '—')}</div></div>
+                        <div class="p-3 bg-slate-50 rounded border"><div class="text-slate-400">Вид ТЗ</div><div class="font-semibold">${escapeHtml(v.vehicleType || '—')}</div></div>
+                        <div class="p-3 bg-slate-50 rounded border"><div class="text-slate-400">Призначення</div><div class="font-semibold">${escapeHtml(v.purpose || '—')}</div></div>
+                        <div class="p-3 bg-slate-50 rounded border"><div class="text-slate-400">В експлуатації з</div><div class="font-semibold">${escapeHtml(v.dateFrom || '—')}</div></div>
+                        <div class="p-3 bg-slate-50 rounded border"><div class="text-slate-400">Стан</div><div class="font-semibold" style="color:${st.text}">${escapeHtml(getStatusLabel(st))}</div></div>
+                    </div>
+                    ${v.notes ? `<div class="text-xs text-slate-600 bg-amber-50/60 border border-amber-200 rounded p-3">${escapeHtml(v.notes)}</div>` : ''}
+                    <div><h2 class="text-sm font-bold mb-2">Історія записів</h2><div class="space-y-1.5 text-xs">${history.map(h => `<div class="p-2 bg-slate-50 rounded border flex justify-between"><span>${escapeHtml(h.note || '')}</span><span class="text-slate-400">${escapeHtml(h.date || '')}</span></div>`).join('') || '<div class="text-slate-400">Історія порожня</div>'}</div></div>
+                </div>
+            `;
         }
 
         function openVehicleModal(vehicleId = null, preCityId = null) {
@@ -862,8 +715,8 @@
             if (!editable.length) { showToast(t('toast_create_city_first'), true); return; }
             const cityVal = v?.cityId || preCityId || editable[0].id;
             openModal(v ? `${t('modal_edit_ps')}${v.fleetNumber}` : t('modal_add_ps'), `
-                <form onsubmit="handleVehicleSubmit(event, ${v ? `'${escapeJsArg(v.id)}'` : 'null'})" class="space-y-3">
-                    <div class="grid grid-cols-2 gap-3">
+                <form onsubmit="handleVehicleSubmit(event,${v ? `'${escapeJsArg(v.id)}'` : 'null'})" class="space-y-3">
+                    <div class="grid grid-cols-2 gap-2.5">
                         <select id="vCityId" class="px-3 py-2 text-sm border rounded-md">${editable.map(c => `<option value="${escapeHtml(c.id)}" ${c.id===cityVal?'selected':''}>${escapeHtml(c.title)}</option>`).join('')}</select>
                         <input id="vDepot" type="text" value="${escapeHtml(v?.depot || '')}" placeholder="${escapeHtml(t('ph_depot_ex'))}" class="px-3 py-2 text-sm border rounded-md">
                         <input id="vFleet" type="text" value="${escapeHtml(v?.fleetNumber || '')}" placeholder="${escapeHtml(t('label_fleet_req'))}" class="px-3 py-2 text-sm border rounded-md">
@@ -873,13 +726,21 @@
                         <select id="vModelSelect" class="flex-1 px-3 py-2 text-sm border rounded-md"><option value="">${escapeHtml(t('opt_select_model'))}</option>${state.models.map(m => `<option value="${escapeHtml(m.name)}" ${v?.model===m.name?'selected':''}>${escapeHtml(m.name)}</option>`).join('')}</select>
                         <input id="vNewModel" type="text" placeholder="${escapeHtml(t('ph_new_model'))}" class="flex-1 px-3 py-2 text-sm border rounded-md">
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <input id="vYear" type="number" value="${escapeHtml(v?.year || '')}" placeholder="${escapeHtml(t('label_year'))}" class="px-3 py-2 text-sm border rounded-md">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <input id="vManufacturer" type="text" value="${escapeHtml(v?.manufacturer || '')}" placeholder="Виробник" class="px-3 py-2 text-sm border rounded-md">
+                        <input id="vBuiltDate" type="text" value="${escapeHtml(v?.builtDate || v?.year || '')}" placeholder="Дата випуску (РРРР / ММ.РРРР)" class="px-3 py-2 text-sm border rounded-md">
                         <select id="vStatus" class="px-3 py-2 text-sm border rounded-md">${STATUSES.map(s => `<option value="${s.id}" ${(v?.status||'working')===s.id?'selected':''}>${escapeHtml(getStatusLabel(s))}</option>`).join('')}</select>
+                        <input id="vFactoryNumber" type="text" value="${escapeHtml(v?.factoryNumber || '')}" placeholder="Заводський №" class="px-3 py-2 text-sm border rounded-md">
+                        <input id="vVin" type="text" value="${escapeHtml(v?.vin || '')}" placeholder="VIN" class="px-3 py-2 text-sm border rounded-md">
+                        <input id="vVehicleType" type="text" value="${escapeHtml(v?.vehicleType || '')}" placeholder="Вид ТЗ" class="px-3 py-2 text-sm border rounded-md">
+                        <input id="vPurpose" type="text" value="${escapeHtml(v?.purpose || '')}" placeholder="Призначення" class="px-3 py-2 text-sm border rounded-md">
+                        <input id="vDateFrom" type="text" value="${escapeHtml(v?.dateFrom || '')}" placeholder="З дати" class="px-3 py-2 text-sm border rounded-md">
+                        <input id="vDateTo" type="text" value="${escapeHtml(v?.dateTo || '')}" placeholder="До дати" class="px-3 py-2 text-sm border rounded-md">
                     </div>
+                    <textarea id="vNotes" rows="2" placeholder="Примітка" class="w-full px-3 py-2 text-sm border rounded-md">${escapeHtml(v?.notes || '')}</textarea>
                     <div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button type="submit" class="px-4 py-2 text-xs font-bold bg-blue-700 text-white rounded-md">${escapeHtml(t('btn_save'))}</button></div>
                 </form>
-            `);
+            `, 'max-w-2xl');
         }
 
         async function handleVehicleSubmit(e, vehicleId) {
@@ -889,40 +750,50 @@
             const newModel = document.getElementById('vNewModel').value.trim();
             const model = newModel || document.getElementById('vModelSelect').value;
             if (!model) { showToast(t('toast_select_model'), true); return; }
-            try {
-                if (newModel && !state.models.some(m => normNick(m.name) === normNick(newModel))) {
-                    await dbCreate('models', { name: newModel, createdAt: new Date().toISOString() });
-                }
-                const payload = {
-                    cityId, depot: document.getElementById('vDepot').value.trim(), fleetNumber: document.getElementById('vFleet').value.trim(),
-                    plate: document.getElementById('vPlate').value.trim(), model, year: document.getElementById('vYear').value.trim(),
-                    status: document.getElementById('vStatus').value, updatedAt: new Date().toISOString()
-                };
-                if (vehicleId) { await dbUpdate('vehicles', vehicleId, payload); showToast(t('toast_ps_updated')); }
-                else { await dbCreate('vehicles', payload); showToast(`${t('toast_ps_added')}${payload.fleetNumber}`); }
-                closeModal();
-            } catch { showToast('Помилка збереження', true); }
+            if (newModel && !state.models.some(m => normNick(m.name) === normNick(newModel))) await dbCreate('models', { name: newModel, createdAt: new Date().toISOString() });
+            const builtDate = document.getElementById('vBuiltDate').value.trim();
+            const year = (builtDate.match(/\d{4}/) || [''])[0];
+            const prev = vehicleId ? state.vehicles.find(x => x.id === vehicleId) : null;
+            const history = [...(prev?.history || []), { date: new Date().toISOString().slice(0,10), note: vehicleId ? 'Оновлено картку ТЗ' : 'Створено картку ТЗ' }];
+            const payload = {
+                cityId, depot: document.getElementById('vDepot').value.trim(), fleetNumber: document.getElementById('vFleet').value.trim(),
+                plate: document.getElementById('vPlate').value.trim(), model, manufacturer: document.getElementById('vManufacturer').value.trim(),
+                builtDate, year, status: document.getElementById('vStatus').value, factoryNumber: document.getElementById('vFactoryNumber').value.trim(),
+                vin: document.getElementById('vVin').value.trim(), vehicleType: document.getElementById('vVehicleType').value.trim(),
+                purpose: document.getElementById('vPurpose').value.trim(), dateFrom: document.getElementById('vDateFrom').value.trim(),
+                dateTo: document.getElementById('vDateTo').value.trim(), notes: document.getElementById('vNotes').value.trim(),
+                history, updatedAt: new Date().toISOString()
+            };
+            if (vehicleId) { await dbUpdate('vehicles', vehicleId, payload); showToast(t('toast_ps_updated')); }
+            else { await dbCreate('vehicles', payload); showToast(`${t('toast_ps_added')}${payload.fleetNumber}`); }
+            closeModal();
         }
-
-        async function deleteVehicle(id) {
-            try { await dbDelete('vehicles', id); showToast(t('toast_record_deleted')); } catch { showToast('Помилка видалення', true); }
-        }
+        async function deleteVehicle(id) { await dbDelete('vehicles', id); showToast(t('toast_record_deleted')); }
 
         function renderModelsView() {
-            document.getElementById('modelsHeaderActions').innerHTML = (canEditAnyCity() || isAdmin()) ? `<button onclick="openAddModelModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-blue-700 text-white">+ ${escapeHtml(t('btn_add_model'))}</button>` : '';
-            document.getElementById('modelsList').innerHTML = `<table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b text-xs text-slate-500"><tr><th class="px-4 py-2.5">${escapeHtml(t('th_model_name'))}</th><th class="px-4 py-2.5 text-right">${escapeHtml(t('th_units_count'))}</th></tr></thead><tbody class="divide-y">${state.models.map(m => `<tr><td class="px-4 py-2.5 font-semibold">${escapeHtml(m.name)}</td><td class="px-4 py-2.5 text-right">${state.vehicles.filter(v => v.model === m.name).length}</td></tr>`).join('')}</tbody></table>`;
+            const canEdit = canEditAnyCity() || isAdmin();
+            document.getElementById('modelsHeaderActions').innerHTML = canEdit ? `<button onclick="openAddManufacturerModal()" class="px-3 py-2 text-xs font-bold rounded-md border bg-white text-slate-700">+ ${escapeHtml(t('btn_add_mfr'))}</button><button onclick="openAddModelModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-blue-700 text-white">+ ${escapeHtml(t('btn_add_model'))}</button>` : '';
+            document.getElementById('manufacturersBar').innerHTML = `<div class="text-xs font-semibold text-slate-500 mb-1.5">Виробники (${state.manufacturers.length})</div><div class="flex flex-wrap gap-1.5">${state.manufacturers.map(m => `<span class="px-2.5 py-1 rounded bg-slate-100 text-xs font-semibold">${escapeHtml(m.name)}${m.country ? ` · ${escapeHtml(m.country)}` : ''}</span>`).join('') || '<span class="text-xs text-slate-400">Порожньо</span>'}</div>`;
+            document.getElementById('modelsList').innerHTML = `<table class="w-full text-sm text-left"><thead class="bg-slate-50 border-b text-xs text-slate-500"><tr><th class="px-4 py-2.5">${escapeHtml(t('th_model_name'))}</th><th class="px-4 py-2.5 text-right">${escapeHtml(t('th_units_count'))}</th></tr></thead><tbody class="divide-y">${state.models.map(m => `<tr><td class="px-4 py-2.5"><button onclick="navigate('modelDetail','${escapeJsArg(m.name)}')" class="font-semibold text-blue-700 hover:underline">${escapeHtml(m.name)}</button></td><td class="px-4 py-2.5 text-right">${state.vehicles.filter(v => v.model === m.name).length}</td></tr>`).join('')}</tbody></table>`;
         }
 
-        function openAddModelModal() {
-            openModal(t('modal_add_model'), `<form onsubmit="handleAddModel(event)" class="space-y-3"><input id="newModelNameInput" required type="text" placeholder="${escapeHtml(t('ph_model_name'))}" class="w-full px-3 py-2 text-sm border rounded-md"><div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button type="submit" class="px-4 py-2 text-xs font-bold bg-blue-700 text-white rounded-md">${escapeHtml(t('btn_add'))}</button></div></form>`, 'max-w-sm');
+        function renderModelDetailView() {
+            const modelName = state.activeModelId;
+            const list = state.vehicles.filter(v => v.model === modelName);
+            document.getElementById('modelDetailContent').innerHTML = `
+                <button onclick="navigate('models')" class="text-xs font-semibold text-blue-700 hover:underline">← Довідник моделей</button>
+                <div class="bg-white border rounded-lg p-5 shadow-sm"><h1 class="text-xl font-extrabold">${escapeHtml(modelName)}</h1><div class="text-xs text-slate-500 mt-1">Одиниць у базі: ${list.length}</div></div>
+                <div class="bg-white border rounded-lg shadow-sm overflow-hidden">${renderVehicleTableHtml(list, true)}</div>
+            `;
         }
 
-        async function handleAddModel(e) {
-            e.preventDefault();
-            const name = document.getElementById('newModelNameInput').value.trim();
-            if (state.models.some(m => normNick(m.name) === normNick(name))) { showToast(t('toast_model_exists'), true); return; }
-            try { await dbCreate('models', { name, createdAt: new Date().toISOString() }); closeModal(); showToast(t('toast_model_added')); } catch { showToast('Помилка', true); }
+        function openAddManufacturerModal() {
+            openModal(t('btn_add_mfr'), `<form onsubmit="handleAddManufacturer(event)" class="space-y-3"><input id="mfrName" required type="text" placeholder="Назва (МАЗ)" class="w-full px-3 py-2 text-sm border rounded-md"><input id="mfrCountry" type="text" placeholder="Країна" class="w-full px-3 py-2 text-sm border rounded-md"><div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button type="submit" class="px-4 py-2 text-xs font-bold bg-blue-700 text-white rounded-md">${escapeHtml(t('btn_add'))}</button></div></form>`, 'max-w-sm');
         }
+        async function handleAddManufacturer(e) { e.preventDefault(); await dbCreate('manufacturers', { name: document.getElementById('mfrName').value.trim(), country: document.getElementById('mfrCountry').value.trim(), createdAt: new Date().toISOString() }); closeModal(); showToast('Виробника додано'); }
+
+        function openAddModelModal() { openModal(t('modal_add_model'), `<form onsubmit="handleAddModel(event)" class="space-y-3"><input id="newModelNameInput" required type="text" placeholder="${escapeHtml(t('ph_model_name'))}" class="w-full px-3 py-2 text-sm border rounded-md"><div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button type="submit" class="px-4 py-2 text-xs font-bold bg-blue-700 text-white rounded-md">${escapeHtml(t('btn_add'))}</button></div></form>`, 'max-w-sm'); }
+        async function handleAddModel(e) { e.preventDefault(); const name = document.getElementById('newModelNameInput').value.trim(); if (state.models.some(m => normNick(m.name) === normNick(name))) { showToast(t('toast_model_exists'), true); return; } await dbCreate('models', { name, createdAt: new Date().toISOString() }); closeModal(); showToast(t('toast_model_added')); }
 
         function renderGalleryView() {
             const list = getApprovedPhotos();
@@ -930,66 +801,32 @@
             document.getElementById('galleryHeaderActions').innerHTML = state.currentUser && state.cities.length ? `<button onclick="openPhotoUploadModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-blue-700 text-white">${escapeHtml(t('btn_upload_photo'))}</button>` : '';
             document.getElementById('galleryGrid').innerHTML = list.map(renderPhotoCardHtml).join('');
         }
-
         function renderPhotoCardHtml(p) {
             const city = state.cities.find(c => c.id === p.cityId);
             return `<div onclick="openPhotoLightbox('${escapeJsArg(p.id)}')" class="bg-white border rounded-lg overflow-hidden cursor-pointer"><img src="${escapeHtml(p.url)}" class="w-full h-48 object-cover"><div class="p-3 text-xs"><div class="font-bold">${city ? escapeHtml(city.title) : '—'}</div><div class="text-slate-500">${escapeHtml(p.author || '')}</div></div></div>`;
         }
-
         function openPhotoUploadModal(preCityId = null) {
             if (!state.currentUser) { showToast(t('toast_login_upload'), true); return; }
             openModal(t('modal_upload_photo'), `<form onsubmit="handlePhotoSubmit(event)" class="space-y-3"><select id="pCityId" class="w-full px-3 py-2 text-sm border rounded-md">${state.cities.map(c => `<option value="${escapeHtml(c.id)}" ${c.id===preCityId?'selected':''}>${escapeHtml(c.title)}</option>`).join('')}</select><input id="pUrl" required type="url" placeholder="https://..." class="w-full px-3 py-2 text-sm border rounded-md"><input id="pLocation" type="text" placeholder="${escapeHtml(t('ph_photo_loc'))}" class="w-full px-3 py-2 text-sm border rounded-md"><div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button type="submit" class="px-4 py-2 text-xs font-bold bg-blue-700 text-white rounded-md">${escapeHtml(t('btn_publish'))}</button></div></form>`);
         }
+        async function handlePhotoSubmit(e) { e.preventDefault(); const cityId = document.getElementById('pCityId').value; const autoApprove = isLocalEditorOfCity(cityId); await dbCreate('photos', { cityId, url: document.getElementById('pUrl').value.trim(), location: document.getElementById('pLocation').value.trim(), author: state.currentUser.nickname, authorUid: state.currentUser.uid, moderationStatus: autoApprove ? 'approved' : 'pending', createdAt: new Date().toISOString() }); closeModal(); showToast(autoApprove ? t('toast_photo_added') : t('toast_photo_pending')); }
+        function openPhotoLightbox(photoId) { const p = state.photos.find(x => x.id === photoId); if (p) openModal(t('word_photo'), `<img src="${escapeHtml(p.url)}" class="w-full max-h-[65vh] object-contain rounded">`, 'max-w-3xl'); }
 
-        async function handlePhotoSubmit(e) {
-            e.preventDefault();
-            const cityId = document.getElementById('pCityId').value;
-            const autoApprove = isLocalEditorOfCity(cityId);
-            try {
-                await dbCreate('photos', { cityId, url: document.getElementById('pUrl').value.trim(), location: document.getElementById('pLocation').value.trim(), author: state.currentUser.nickname, authorUid: state.currentUser.uid, moderationStatus: autoApprove ? 'approved' : 'pending', createdAt: new Date().toISOString() });
-                closeModal();
-                showToast(autoApprove ? t('toast_photo_added') : t('toast_photo_pending'));
-            } catch { showToast('Помилка завантаження', true); }
-        }
-
-        function openPhotoLightbox(photoId) {
-            const p = state.photos.find(x => x.id === photoId);
-            if (!p) return;
-            openModal(t('word_photo'), `<img src="${escapeHtml(p.url)}" class="w-full max-h-[65vh] object-contain rounded">`, 'max-w-3xl');
-        }
-
-        function renderStatusesView() {
-            document.getElementById('statusesLegendGrid').innerHTML = STATUSES.map(s => `<button onclick="filterByStatusFromLegend('${s.id}')" class="w-full flex justify-between items-center p-2 hover:bg-slate-50 rounded"><span class="fleet-badge" style="border-color:${s.border};color:${s.text}">4317</span><span class="text-sm" style="color:${s.text}">${escapeHtml(getStatusLabel(s))}</span></button>`).join('');
-        }
+        function renderStatusesView() { document.getElementById('statusesLegendGrid').innerHTML = STATUSES.map(s => `<button onclick="filterByStatusFromLegend('${s.id}')" class="w-full flex justify-between items-center p-2 hover:bg-slate-50 rounded"><span class="fleet-badge" style="border-color:${s.border};color:${s.text}">4317</span><span class="text-sm" style="color:${s.text}">${escapeHtml(getStatusLabel(s))}</span></button>`).join(''); }
 
         function renderModerationView() {
             const list = getPendingPhotosForModerator();
             document.getElementById('modPendingCount').textContent = list.length;
-            document.getElementById('moderationList').innerHTML = list.map(p => `<div class="bg-white border rounded-lg p-4 flex gap-4"><img src="${escapeHtml(p.url)}" class="w-36 h-24 object-cover rounded"><div class="flex-1 space-y-2"><div class="text-sm font-bold">${escapeHtml(p.author || '')}</div><div class="flex gap-2"><button onclick="approvePhoto('${escapeJsArg(p.id)}')" class="px-3 py-1 text-xs font-bold bg-emerald-600 text-white rounded">${escapeHtml(t('btn_approve'))}</button><button onclick="rejectPhoto('${escapeJsArg(p.id)}')" class="px-3 py-1 text-xs font-bold bg-rose-600 text-white rounded">${escapeHtml(t('btn_reject'))}</button></div></div></div>`).join('');
+            document.getElementById('moderationList').innerHTML = list.map(p => `<div class="bg-white border rounded-lg p-4 flex gap-4"><img src="${escapeHtml(p.url)}" class="w-36 h-24 object-cover rounded"><div class="flex-1 space-y-2"><div class="text-sm font-bold">${escapeHtml(p.author || '')}</div><div class="flex gap-2"><button onclick="approvePhoto('${escapeJsArg(p.id)}')" class="px-3 py-1 text-xs font-bold bg-emerald-600 text-white rounded">${escapeHtml(t('btn_approve'))}</button><button onclick="openRejectModal('${escapeJsArg(p.id)}')" class="px-3 py-1 text-xs font-bold bg-rose-600 text-white rounded">${escapeHtml(t('btn_reject'))}</button></div></div></div>`).join('');
         }
-
-        async function approvePhoto(id) { try { await dbUpdate('photos', id, { moderationStatus: 'approved', moderatedBy: state.currentUser.nickname }); showToast(t('toast_photo_approved')); } catch { showToast('Помилка', true); } }
-        async function rejectPhoto(id) { try { await dbUpdate('photos', id, { moderationStatus: 'rejected', moderatedBy: state.currentUser.nickname }); showToast(t('toast_photo_rejected')); } catch { showToast('Помилка', true); } }
+        async function approvePhoto(id) { await dbUpdate('photos', id, { moderationStatus: 'approved', moderatedBy: state.currentUser.nickname }); showToast(t('toast_photo_approved')); }
+        function openRejectModal(id) { openModal('Причина відхилення', `<form onsubmit="handleRejectSubmit(event,'${escapeJsArg(id)}')" class="space-y-3"><input id="rejectReason" required type="text" placeholder="Наприклад: низька якість" class="w-full px-3 py-2 text-sm border rounded-md"><div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button type="submit" class="px-4 py-2 text-xs font-bold bg-rose-600 text-white rounded-md">${escapeHtml(t('btn_reject'))}</button></div></form>`, 'max-w-sm'); }
+        async function handleRejectSubmit(e, id) { e.preventDefault(); await dbUpdate('photos', id, { moderationStatus: 'rejected', rejectReason: document.getElementById('rejectReason').value.trim(), moderatedBy: state.currentUser.nickname }); closeModal(); showToast(t('toast_photo_rejected')); }
 
         function openMyUploadsModal() {
             const mine = state.photos.filter(p => p.authorUid === state.currentUser?.uid || normNick(p.author) === normNick(state.currentUser?.nickname));
             openModal(t('modal_my_uploads'), mine.length ? mine.map(p => `<div class="p-2 border rounded mb-2 text-xs flex justify-between"><span>${escapeHtml(p.location || p.id)}</span><strong>${escapeHtml(p.moderationStatus || 'approved')}</strong></div>`).join('') : `<div class="text-xs text-slate-400">${escapeHtml(t('my_uploads_empty'))}</div>`);
         }
-
-        function openCompanyModal() {
-            openModal(t('modal_add_company'), `<form onsubmit="handleCompanySubmit(event)" class="space-y-3"><select id="cCityId" class="w-full px-3 py-2 text-sm border rounded-md">${state.cities.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join('')}</select><input id="cName" required type="text" placeholder="${escapeHtml(t('label_company_name'))}" class="w-full px-3 py-2 text-sm border rounded-md"><div class="flex justify-end gap-2"><button type="button" onclick="closeModal()" class="px-4 py-2 text-xs border rounded-md">${escapeHtml(t('btn_cancel'))}</button><button type="submit" class="px-4 py-2 text-xs font-bold bg-emerald-600 text-white rounded-md">${escapeHtml(t('btn_save'))}</button></div></form>`);
-        }
-
-        async function handleCompanySubmit(e) {
-            e.preventDefault();
-            const cityId = document.getElementById('cCityId').value;
-            if (!isLocalEditorOfCity(cityId)) { showToast('Доступ заборонено', true); return; }
-            try { await dbCreate('companies', { cityId, name: document.getElementById('cName').value.trim(), createdAt: new Date().toISOString() }); closeModal(); showToast(t('toast_company_added')); } catch { showToast('Помилка', true); }
-        }
-
-        function renderCompanyDetailView() { navigate('cities'); }
-        function renderVehicleDetailView() { navigate('database'); }
-        function renderModelDetailView() { navigate('models'); }
 
         function openModal(title, bodyHtml, maxWidthClass = 'max-w-lg') {
             state.isModalOpen = true;
@@ -999,21 +836,17 @@
             const overlay = document.getElementById('modalOverlay');
             overlay.classList.remove('hidden'); overlay.classList.add('flex');
         }
-        function closeModal() {
-            state.isModalOpen = false;
-            const overlay = document.getElementById('modalOverlay');
-            overlay.classList.add('hidden'); overlay.classList.remove('flex');
-            renderAll();
-        }
+        function closeModal() { state.isModalOpen = false; const overlay = document.getElementById('modalOverlay'); overlay.classList.add('hidden'); overlay.classList.remove('flex'); renderAll(); }
         function handleModalOverlayClick(e) { if (e.target?.id === 'modalOverlay') closeModal(); }
 
         Object.assign(window, {
             setLanguage, navigate, handleGlobalSearch, openAuthModal, handleAuthSubmit, logout,
             openCityModal, handleCitySubmit, confirmDeleteCity, executeDeleteCity, openEditorsModal, toggleCityEditor,
             renderCitiesView, renderDatabaseView, resetDbFilters, filterByStatusFromLegend,
-            openVehicleModal, handleVehicleSubmit, deleteVehicle, openAddModelModal, handleAddModel,
-            renderGalleryView, openPhotoUploadModal, handlePhotoSubmit, openPhotoLightbox, approvePhoto, rejectPhoto,
-            openMyUploadsModal, openCompanyModal, handleCompanySubmit, closeModal, handleModalOverlayClick
+            openVehicleModal, handleVehicleSubmit, deleteVehicle, openAddManufacturerModal, handleAddManufacturer,
+            openAddModelModal, handleAddModel, renderGalleryView, openPhotoUploadModal, handlePhotoSubmit,
+            openPhotoLightbox, approvePhoto, openRejectModal, handleRejectSubmit, openMyUploadsModal,
+            openCompanyModal, handleCompanySubmit, openDivisionModal, handleDivisionSubmit, closeModal, handleModalOverlayClick
         });
 
         initApp();
