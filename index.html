@@ -1860,11 +1860,16 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             safeSetLocal(LOCAL_DB_PREFIX + name, items);
         }
 
+        function getCompatCol(colName) {
+            if (!window.db) return null;
+            return window.db.collection('artifacts').doc(appId).collection('public').doc('data').collection(colName);
+        }
+
         async function dbCreate(colName, data) {
-            if (useFirebase && db && fsApi) {
+            const colRef = getCompatCol(colName);
+            if (colRef) {
                 try {
-                    const colRef = fsApi.collection(db, 'artifacts', appId, 'public', 'data', colName);
-                    const docRef = await fsApi.addDoc(colRef, data);
+                    const docRef = await colRef.add(data);
                     return docRef.id;
                 } catch (err) {
                     console.warn('Firestore create failed, using localStorage:', err);
@@ -1872,6 +1877,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             }
             const id = colName + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
             const item = { id, ...data };
+            if (!Array.isArray(state[colName])) state[colName] = [];
             state[colName].push(item);
             saveLocalCollection(colName, state[colName]);
             renderAll();
@@ -1879,16 +1885,16 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         }
 
         async function dbUpdate(colName, id, patch) {
-            if (useFirebase && db && fsApi) {
+            const colRef = getCompatCol(colName);
+            if (colRef) {
                 try {
-                    const docRef = fsApi.doc(db, 'artifacts', appId, 'public', 'data', colName, id);
-                    await fsApi.updateDoc(docRef, patch);
+                    await colRef.doc(id).update(patch);
                     return;
                 } catch (err) {
                     console.warn('Firestore update failed, using localStorage:', err);
                 }
             }
-            const idx = state[colName].findIndex(x => x.id === id);
+            const idx = (state[colName] || []).findIndex(x => x.id === id);
             if (idx !== -1) {
                 state[colName][idx] = { ...state[colName][idx], ...patch };
                 saveLocalCollection(colName, state[colName]);
@@ -1897,16 +1903,16 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         }
 
         async function dbDelete(colName, id) {
-            if (useFirebase && db && fsApi) {
+            const colRef = getCompatCol(colName);
+            if (colRef) {
                 try {
-                    const docRef = fsApi.doc(db, 'artifacts', appId, 'public', 'data', colName, id);
-                    await fsApi.deleteDoc(docRef);
+                    await colRef.doc(id).delete();
                     return;
                 } catch (err) {
                     console.warn('Firestore delete failed, using localStorage:', err);
                 }
             }
-            state[colName] = state[colName].filter(x => x.id !== id);
+            state[colName] = (state[colName] || []).filter(x => x.id !== id);
             saveLocalCollection(colName, state[colName]);
             renderAll();
         }
@@ -1938,63 +1944,88 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             applyStaticTranslations();
             populateStatusFilter();
 
-            const hasFbConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
-            if (hasFbConfig) {
+            const compatConfig = {
+                apiKey: "AIzaSyBS-CWgGn4aNc_wgY-965kH80yoAgMisco",
+                authDomain: "rbxtrans-cb8e8.firebaseapp.com",
+                projectId: "rbxtrans-cb8e8",
+                storageBucket: "rbxtrans-cb8e8.firebasestorage.app",
+                messagingSenderId: "149809392352",
+                appId: "1:149809392352:web:955aa784e603c4266b3e85"
+            };
+
+            const waitForCompat = () => new Promise((resolve) => {
+                if (window.firebase && window.firebase.firestore) return resolve(true);
+                let tries = 0;
+                const iv = setInterval(() => {
+                    tries++;
+                    if (window.firebase && window.firebase.firestore) {
+                        clearInterval(iv);
+                        resolve(true);
+                    } else if (tries >= 30) {
+                        clearInterval(iv);
+                        resolve(false);
+                    }
+                }, 100);
+            });
+
+            if (await waitForCompat()) {
                 try {
-                    const fbApp = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
-                    const fbAuth = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
-                    const fbFs = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+                    if (!firebase.apps.length) firebase.initializeApp(compatConfig);
+                    const compatDb = firebase.firestore();
+                    const compatAuth = firebase.auth();
+                    window.db = compatDb;
+                    window.auth = compatAuth;
 
-                    const firebaseConfig = typeof __firebase_config === 'string'
-                        ? JSON.parse(__firebase_config)
-                        : __firebase_config;
-                    appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'rbxtrans-default';
-
-                    const app = fbApp.initializeApp(firebaseConfig);
-                    const auth = fbAuth.getAuth(app);
-                    db = fbFs.getFirestore(app);
-                    fsApi = fbFs;
-
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await fbAuth.signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await fbAuth.signInAnonymously(auth);
+                    try { await compatAuth.signInAnonymously(); } catch (authErr) {
+                        console.warn('Anonymous auth warning:', authErr);
                     }
 
-                    if (auth.currentUser) {
-                        useFirebase = true;
-                        const collections = ['users', 'countries', 'cities', 'companies', 'manufacturers', 'models', 'vehicles', 'photos'];
-                        let loadedCount = 0;
-                        let adminChecked = false;
+                    const collections = ['users', 'countries', 'cities', 'companies', 'manufacturers', 'models', 'vehicles', 'photos', 'modelSuggestions', 'vehicleCorrections'];
+                    let loadedCount = 0;
+                    let adminChecked = false;
+                    let snapshotError = false;
 
-                        collections.forEach(colName => {
-                            const colRef = fbFs.collection(db, 'artifacts', appId, 'public', 'data', colName);
-                            fbFs.onSnapshot(
-                                colRef,
-                                async (snap) => {
-                                    state[colName] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                                    if (!adminChecked) {
-                                        loadedCount++;
-                                        if (loadedCount >= collections.length) {
-                                            adminChecked = true;
-                                            await ensureAdminExists();
-                                            restoreSession();
-                                            renderAll();
-                                        }
-                                    } else {
+                    collections.forEach(colName => {
+                        const colRef = compatDb.collection('artifacts').doc(appId).collection('public').doc('data').collection(colName);
+                        colRef.onSnapshot(
+                            async (snap) => {
+                                state[colName] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                                saveLocalCollection(colName, state[colName]);
+                                useFirebase = true;
+                                if (!adminChecked) {
+                                    loadedCount++;
+                                    if (loadedCount >= collections.length) {
+                                        adminChecked = true;
+                                        await ensureAdminExists();
                                         restoreSession();
                                         renderAll();
                                     }
-                                },
-                                (err) => {
-                                    console.warn(`Snapshot error on ${colName}:`, err);
+                                } else {
+                                    restoreSession();
+                                    renderAll();
                                 }
-                            );
-                        });
-                        return;
-                    }
+                            },
+                            (err) => {
+                                console.warn(`Snapshot error on ${colName}:`, err);
+                                if (!snapshotError && !useFirebase) {
+                                    snapshotError = true;
+                                    state.users = loadLocalCollection('users');
+                                    state.countries = loadLocalCollection('countries');
+                                    state.cities = loadLocalCollection('cities');
+                                    state.companies = loadLocalCollection('companies');
+                                    state.manufacturers = loadLocalCollection('manufacturers');
+                                    state.models = loadLocalCollection('models');
+                                    state.vehicles = loadLocalCollection('vehicles');
+                                    state.photos = loadLocalCollection('photos');
+                                    restoreSession();
+                                    renderAll();
+                                }
+                            }
+                        );
+                    });
+                    return;
                 } catch (err) {
-                    console.warn('Firebase init failed, falling back to localStorage:', err);
+                    console.warn('Firebase compat init failed, falling back to localStorage:', err);
                     useFirebase = false;
                 }
             }
