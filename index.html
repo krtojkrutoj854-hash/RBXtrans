@@ -99,6 +99,7 @@
                 <button type="button" data-view="statuses" onclick="navigate('statuses')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-tags text-xs"></i> <span data-i18n="nav_statuses">Статуси</span>
                 </button>
+                <button type="button" data-view="rules" onclick="navigate('rules')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5"><i class="fa-solid fa-scale-balanced text-xs"></i> <span data-i18n="nav_rules">Правила</span></button>
                 <button type="button" id="navModerationBtn" data-view="moderation" onclick="navigate('moderation')" class="nav-btn hidden px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-shield-halved text-xs"></i> <span data-i18n="nav_moderation">Модерація</span>
                     <span id="moderationBadge" class="hidden ml-0.5 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-600 text-white leading-tight">0</span>
@@ -227,6 +228,15 @@
             </div>
         </section>
 
+        <!-- 6.5 ПРАВИЛА -->
+        <section id="view-rules" class="view-section hidden space-y-5 fade-in">
+            <div>
+                <h1 class="text-xl font-bold text-slate-900" data-i18n="rules_title">Правила RBXtrans</h1>
+                <p class="text-sm text-slate-500" data-i18n="rules_subtitle">Правила публікації фотографій, ведення бази рухомого складу та спілкування на сайті (у стилі AllTransUA)</p>
+            </div>
+            <div id="rulesContent" class="space-y-4"></div>
+        </section>
+
         <!-- 7. ОЧЕРГА МОДЕРАЦІЇ -->
         <section id="view-moderation" class="view-section hidden space-y-5 fade-in">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -297,6 +307,9 @@
                 nav_models: 'Моделі',
                 nav_gallery: 'Фотогалерея',
                 nav_statuses: 'Статуси',
+                nav_rules: 'Правила',
+                rules_title: 'Правила сайту',
+                rules_subtitle: 'Єдині правила оформлення фотографій, ведення бази та модерації',
                 btn_login: 'Увійти',
                 btn_register: 'Реєстрація',
                 btn_logout: 'Вийти',
@@ -637,6 +650,9 @@ div_subdesc_ph: 'Короткий опис підрозділу / автокол
                 nav_models: 'Модели',
                 nav_gallery: 'Фотогалерея',
                 nav_statuses: 'Статусы',
+                nav_rules: 'Правила',
+                rules_title: 'Правила сайта',
+                rules_subtitle: 'Единые правила оформления фотографий, ведения базы и модерации',
                 btn_login: 'Войти',
                 btn_register: 'Регистрация',
                 btn_logout: 'Выйти',
@@ -879,6 +895,9 @@ vd_no_fleet: 'б/н'
                 nav_models: 'Models',
                 nav_gallery: 'Photo Gallery',
                 nav_statuses: 'Statuses',
+                nav_rules: 'Rules',
+                rules_title: 'Site Rules',
+                rules_subtitle: 'Unified guidelines for photos, fleet database, and moderation',
                 btn_login: 'Sign In',
                 btn_register: 'Register',
                 btn_logout: 'Sign Out',
@@ -1170,6 +1189,9 @@ div_subdesc_ph: 'Short description of division / column...'
                 nav_models: 'Modele',
                 nav_gallery: 'Galeria zdjęć',
                 nav_statuses: 'Statusy',
+                nav_rules: 'Zasady',
+                rules_title: 'Zasady serwisu',
+                rules_subtitle: 'Jednolite zasady dla zdjęć, bazy taboru i moderacji',
                 btn_login: 'Zaloguj się',
                 btn_register: 'Rejestracja',
                 btn_logout: 'Wyloguj',
@@ -1461,6 +1483,9 @@ div_subdesc_ph: 'Krótki opis jednostki / kolumny...'
                 nav_models: 'Modelle',
                 nav_gallery: 'Fotogalerie',
                 nav_statuses: 'Status',
+                nav_rules: 'Regeln',
+                rules_title: 'Seitenregeln',
+                rules_subtitle: 'Einheitliche Richtlinien für Fotos, Datenbank und Moderation',
                 btn_login: 'Anmelden',
                 btn_register: 'Registrieren',
                 btn_logout: 'Abmelden',
@@ -1980,7 +2005,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                         console.warn('Anonymous auth warning:', authErr);
                     }
 
-                    const collections = ['users', 'countries', 'cities', 'companies', 'manufacturers', 'models', 'vehicles', 'photos', 'modelSuggestions', 'vehicleCorrections'];
+                    const collections = ['users', 'countries', 'cities', 'companies', 'divisions', 'manufacturers', 'models', 'vehicles', 'photos', 'modelSuggestions', 'vehicleCorrections'];
                     let loadedCount = 0;
                     let adminChecked = false;
                     let snapshotError = false;
@@ -2182,6 +2207,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             else if (state.currentView === 'models') renderModelsView();
             else if (state.currentView === 'gallery') renderGalleryView();
             else if (state.currentView === 'statuses') renderStatusesView();
+            else if (state.currentView === 'rules') renderRulesView();
             else if (state.currentView === 'moderation') renderModerationView();
         }
 
@@ -3258,7 +3284,7 @@ function renderCompanyDetailView() {
                                                 <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(d.type || 'Філія/депо/парк')}</td>
                                                 <td class="px-4 py-3 text-center text-xs font-semibold ${dRoutes ? 'text-emerald-600' : 'text-slate-400'}">${escapeHtml(dRoutes ? t('company_routes_yes') : t('company_routes_no'))}</td>
                                                 <td class="px-4 py-3 text-center text-xs font-semibold text-slate-700">${dWork} / ${dVehs.length}</td>
-                                                
+                                                <td class="px-4 py-3 text-center text-sm">${renderModeIcons(d.modes || d.systemsServed || '')}</td>
                                             </tr>
                                         `;
                                     }).join('')}
@@ -3337,7 +3363,7 @@ function renderCompanyDetailView() {
 
                     <!-- Action buttons -->
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <button type="button" onclick="openPhotoUploadModal('${safeCityId}')" class="px-4 py-2 text-xs font-bold rounded-md bg-slate-600 hover:bg-slate-700 text-white shadow-xs flex items-center gap-2 transition-colors">
+                        <button type="button" onclick="openPhotoUploadModal('${safeCityId}', '${safeVid}')" class="px-4 py-2 text-xs font-bold rounded-md bg-slate-600 hover:bg-slate-700 text-white shadow-xs flex items-center gap-2 transition-colors">
                             <i class="fa-solid fa-camera"></i> ${escapeHtml(t('btn_upload_photo'))}
                         </button>
                         ${canEdit ? `
@@ -3920,7 +3946,7 @@ function renderCompanyDetailView() {
             `;
         }
 
-        function openPhotoUploadModal(preCityId = null) {
+        function openPhotoUploadModal(preCityId = null, preVehicleId = null) {
             if (!state.currentUser) {
                 showToast(t('toast_login_upload'), true);
                 return;
@@ -3969,16 +3995,16 @@ function renderCompanyDetailView() {
                     </div>
                 </form>
             `);
-            updatePhotoVehicleOptions();
+            updatePhotoVehicleOptions(preVehicleId);
         }
 
-        function updatePhotoVehicleOptions() {
+        function updatePhotoVehicleOptions(preVehicleId = null) {
             const cityId = document.getElementById('pCityId')?.value;
             const vSel = document.getElementById('pVehicleId');
             if (!vSel) return;
             const vehicles = state.vehicles.filter(v => v.cityId === cityId);
             vSel.innerHTML = `<option value="">${escapeHtml(t('opt_no_link'))}</option>` +
-                vehicles.map(v => `<option value="${escapeHtml(v.id)}">№${escapeHtml(v.fleetNumber)} (${escapeHtml(v.model)})</option>`).join('');
+                vehicles.map(v => `<option value="${escapeHtml(v.id)}" ${preVehicleId && v.id === preVehicleId ? 'selected' : ''}>№${escapeHtml(v.fleetNumber)} (${escapeHtml(v.model)})</option>`).join('');
         }
 
         function compressImageToDataUrl(file) {
@@ -4261,6 +4287,236 @@ function renderCompanyDetailView() {
         // --------------------------------------------------------
         // 14. ЛЕГЕНДА СТАТУСІВ
         // --------------------------------------------------------
+        const RULES_DATA = {
+            uk: [
+                {
+                    title: '1. Загальні положення',
+                    icon: 'fa-circle-info',
+                    items: [
+                        'RBXtrans — незалежна база даних громадського транспорту та фотогалерея.',
+                        'Реєстрація на сайті означає автоматичну згоду з цими правилами.',
+                        'Адміністрація та локальні редактори мають право редагувати або видаляти матеріали, що порушують правила, без попереднього пояснення.',
+                        'Заборонені образи, провокації, флуд, спам та навмисне введення в оману.'
+                    ]
+                },
+                {
+                    title: '2. Правила публікації фотографій',
+                    icon: 'fa-camera',
+                    items: [
+                        'Заборонено публікувати чужі фотографії без дозволу автора або з прихованим авторством.',
+                        'Транспортний засіб має бути чітко видимим, без критичного завалу горизонту, сильного розмиття або шумів.',
+                        'Бажано, щоб на знімку були повністю видні кузов, бортовий номер або держномер (якщо він є).',
+                        'Не приймаються дублікати та серії майже однакових кадрів з однієї точки в один і той самий день.',
+                        'Обов’язково вказуйте правильне місто, місце зйомки та прив’язуйте фото до відповідного запису ПС.'
+                    ]
+                },
+                {
+                    title: '3. Ведення бази рухомого складу',
+                    icon: 'fa-database',
+                    items: [
+                        'Усі дані (бортовий номер, держномер, модель, VIN, заводський номер, рік випуску, підрозділ) мають бути перевіреними та актуальними.',
+                        'Заборонено створювати дублікати записів для однієї й тієї самої одиниці транспорту.',
+                        'При зміні бортового номера, передачі в інше депо або місто змінюйте статус запису відповідно до офіційної легенди статусів (14).',
+                        'Звичайні користувачі можуть подавати пропозиції нових моделей та правки до карток ПС — вони проходять перевірку модераторами.'
+                    ]
+                },
+                {
+                    title: '4. Відповідальність і модерація',
+                    icon: 'fa-shield-halved',
+                    items: [
+                        'Нові фотографії від звичайних користувачів проходять премодерацію локальними редакторами міста або адміністратором.',
+                        'У разі відхилення фото модератор вказує причину (низька якість, невірний номер/місто, завал горизонту, дублікат, сторонній об’єкт).',
+                        'Систематичне порушення правил може призвести до зняття прав локального редактора або блокування акаунта.'
+                    ]
+                }
+            ],
+            ru: [
+                {
+                    title: '1. Общие положения',
+                    icon: 'fa-circle-info',
+                    items: [
+                        'RBXtrans — независимая база данных общественного транспорта и фотогалерея.',
+                        'Регистрация на сайте означает автоматическое согласие с настоящими правилами.',
+                        'Администрация и локальные редакторы вправе редактировать или удалять материалы, нарушающие правила.',
+                        'Запрещены оскорбления, провокации, флуд, спам и намеренное введение в заблуждение.'
+                    ]
+                },
+                {
+                    title: '2. Правила публикации фотографий',
+                    icon: 'fa-camera',
+                    items: [
+                        'Запрещено публиковать чужие фотографии без разрешения автора или выдавать их за свои.',
+                        'Транспортное средство должно быть чётко различимым, без критичного завала горизонта, сильного смаза и шумов.',
+                        'Желательно, чтобы в кадре полностью помещался кузов и читался бортовой номер или госномер.',
+                        'Не принимаются дубликаты и серии почти одинаковых снимков с одной точки в один день.',
+                        'Обязательно указывайте правильный город, место съёмки и привязывайте фото к нужной записи ПС.'
+                    ]
+                },
+                {
+                    title: '3. Ведение базы подвижного состава',
+                    icon: 'fa-database',
+                    items: [
+                        'Все данные (борт №, госномер, модель, VIN, заводской номер, год выпуска, подразделение) должны быть точными и актуальными.',
+                        'Запрещено создавать дубликаты записей для одной и той же единицы подвижного состава.',
+                        'При смене номера, передаче в другое депо или город обновляйте статус согласно легенде статусов (14).',
+                        'Обычные пользователи могут предлагать новые модели и правки карточек ПС через очередь модерации.'
+                    ]
+                },
+                {
+                    title: '4. Ответственность и модерация',
+                    icon: 'fa-shield-halved',
+                    items: [
+                        'Новые фотографии от обычных пользователей проходят премодерацию локальными редакторами города или администратором.',
+                        'При отклонении фото модератор указывает причину (низкое качество, неверный номер/город, завал горизонта, дубликат, посторонний объект).',
+                        'Систематические нарушения могут привести к снятию прав редактора или блокировке аккаунта.'
+                    ]
+                }
+            ],
+            en: [
+                {
+                    title: '1. General Provisions',
+                    icon: 'fa-circle-info',
+                    items: [
+                        'RBXtrans is an independent public transit database and photo gallery.',
+                        'Registering on the site implies acceptance of these rules.',
+                        'Administrators and local editors may edit or remove content that violates the rules.',
+                        'Insults, spam, flooding, and intentionally misleading entries are prohibited.'
+                    ]
+                },
+                {
+                    title: '2. Photo Upload Rules',
+                    icon: 'fa-camera',
+                    items: [
+                        'Do not upload photos belonging to other authors without permission.',
+                        'The vehicle must be clearly visible, without severe horizon tilt, motion blur, or heavy noise.',
+                        'Fleet numbers or license plates should be readable whenever possible.',
+                        'Duplicates and near-identical bursts from the same spot on the same day are not accepted.',
+                        'Always specify the correct city, location, and vehicle link.'
+                    ]
+                },
+                {
+                    title: '3. Fleet Database Rules',
+                    icon: 'fa-database',
+                    items: [
+                        'All entries (fleet #, plate, model, VIN, factory #, built date, division) must be accurate and up to date.',
+                        'Do not create duplicate records for the same vehicle.',
+                        'Update vehicle statuses using the official 14-status color legend when transfers or changes occur.',
+                        'Regular users may suggest new models and submit vehicle corrections for moderator review.'
+                    ]
+                },
+                {
+                    title: '4. Moderation & Responsibility',
+                    icon: 'fa-shield-halved',
+                    items: [
+                        'Photos uploaded by regular users undergo pre-moderation by city editors or admins.',
+                        'When rejecting a photo, moderators specify the reason (low quality, wrong number/city, tilted horizon, duplicate, obstruction).',
+                        'Repeated violations may result in removal of editor rights or account suspension.'
+                    ]
+                }
+            ],
+            pl: [
+                {
+                    title: '1. Postanowienia ogólne',
+                    icon: 'fa-circle-info',
+                    items: [
+                        'RBXtrans to niezależna baza danych transportu publicznego i galeria zdjęć.',
+                        'Rejestracja oznacza akceptację niniejszych zasad.',
+                        'Administratorzy i lokalni redaktorzy mogą edytować lub usuwać treści naruszające zasady.',
+                        'Zabrania się obrażania, spamu i celowego wprowadzania w błąd.'
+                    ]
+                },
+                {
+                    title: '2. Zasady publikacji zdjęć',
+                    icon: 'fa-camera',
+                    items: [
+                        'Nie wolno przesyłać cudzych zdjęć bez zgody autora.',
+                        'Pojazd musi być dobrze widoczny, bez dużego przechyłu horyzontu, rozmycia i szumów.',
+                        'Numer taborowy lub tablica rejestracyjna powinny być czytelne.',
+                        'Duplikaty i niemal identyczne ujęcia z tego samego dnia nie są akceptowane.',
+                        'Zawsze podawaj poprawne miasto, miejsce i przypisany pojazd.'
+                    ]
+                },
+                {
+                    title: '3. Baza taboru',
+                    icon: 'fa-database',
+                    items: [
+                        'Wszystkie dane (nr taborowy, rejestracja, model, VIN, nr fabryczny, rok produkcji) muszą być aktualne.',
+                        'Nie twórz duplikatów wpisów dla tego samego pojazdu.',
+                        'Aktualizuj statusy zgodnie z legendą 14 statusów.',
+                        'Użytkownicy mogą zgłaszać nowe modele i poprawki do weryfikacji.'
+                    ]
+                },
+                {
+                    title: '4. Moderacja',
+                    icon: 'fa-shield-halved',
+                    items: [
+                        'Zdjęcia zwykłych użytkowników przechodzą moderację.',
+                        'Przy odrzuceniu moderator podaje powód.',
+                        'Częste naruszenia mogą skutkować utratą uprawnień lub blokadą konta.'
+                    ]
+                }
+            ],
+            de: [
+                {
+                    title: '1. Allgemeine Bestimmungen',
+                    icon: 'fa-circle-info',
+                    items: [
+                        'RBXtrans ist eine unabhängige Verkehrsdatenbank und Fotogalerie.',
+                        'Mit der Registrierung werden diese Regeln akzeptiert.',
+                        'Administratoren und lokale Editoren dürfen regelwidrige Inhalte bearbeiten oder löschen.',
+                        'Beleidigungen, Spam und absichtliche Falschangaben sind untersagt.'
+                    ]
+                },
+                {
+                    title: '2. Fotoregeln',
+                    icon: 'fa-camera',
+                    items: [
+                        'Fremde Fotos dürfen nicht ohne Erlaubnis des Urhebers hochgeladen werden.',
+                        'Das Fahrzeug muss klar erkennbar sein, ohne starken schiefen Horizont oder Unschärfe.',
+                        'Wagennummer oder Kennzeichen sollten nach Möglichkeit lesbar sein.',
+                        'Duplikate und fast identische Aufnahmen vom selben Tag werden nicht angenommen.',
+                        'Bitte immer die korrekte Stadt, den Aufnahmeort und das Fahrzeug angeben.'
+                    ]
+                },
+                {
+                    title: '3. Fuhrparkdatenbank',
+                    icon: 'fa-database',
+                    items: [
+                        'Alle Angaben (Wagen-Nr., Kennzeichen, Modell, VIN, Fabrik-Nr., Baujahr) müssen korrekt und aktuell sein.',
+                        'Keine doppelten Einträge für dasselbe Fahrzeug anlegen.',
+                        'Statusänderungen erfolgen gemäß der offiziellen 14-Status-Legende.',
+                        'Normale Nutzer können neue Modelle und Korrekturen zur Prüfung vorschlagen.'
+                    ]
+                },
+                {
+                    title: '4. Moderation',
+                    icon: 'fa-shield-halved',
+                    items: [
+                        'Fotos normaler Nutzer werden vorab moderiert.',
+                        'Bei Ablehnung wird ein Grund angegeben.',
+                        'Wiederholte Verstöße können zum Entzug der Rechte oder zur Sperrung führen.'
+                    ]
+                }
+            ]
+        };
+
+        function renderRulesView() {
+            const container = document.getElementById('rulesContent');
+            if (!container) return;
+            const sections = RULES_DATA[currentLang] || RULES_DATA.uk;
+            container.innerHTML = sections.map(sec => `
+                <div class="bg-white border border-slate-200 rounded-lg p-5 shadow-sm">
+                    <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-3">
+                        <i class="fa-solid ${sec.icon} text-blue-700 text-sm"></i>
+                        <span>${escapeHtml(sec.title)}</span>
+                    </h2>
+                    <ul class="space-y-1.5 text-sm text-slate-700 list-disc pl-5">
+                        ${sec.items.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
         function renderStatusesView() {
             document.getElementById('statusesLegendGrid').innerHTML = STATUSES.map(s => {
                 const count = state.vehicles.filter(v => v.status === s.id).length;
@@ -4387,6 +4643,7 @@ function renderCompanyDetailView() {
             renderModelDetailView,
             openCorrectionModal,
             handleCorrectionSubmit,
+            renderRulesView,
             renderGalleryView,
             openPhotoUploadModal,
             updatePhotoVehicleOptions,
