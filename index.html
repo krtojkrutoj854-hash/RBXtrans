@@ -577,55 +577,6 @@ div_th_routes: 'Маршрутні перевезення',
 div_th_fleet: 'Флот',
 div_th_modes: 'Виды транспорта',
 div_modes_ph: 'bus, trolleybus, tram',
-div_subdesc_ph: 'Короткий опис підрозділу / автоколони...',
-mfr_heading: 'Виробники',
-btn_add_mfr: 'Додати виробника',
-modal_add_mfr: 'Новий виробник',
-label_mfr_name: 'Назва виробника *',
-ph_mfr_name: 'Наприклад: ААТ «МАЗ»',
-label_mfr_country: 'Країна',
-label_mfr_type: 'Вид транспорту',
-label_parent_model: 'Батьківська модель (для підмоделі)',
-opt_no_parent_model: '— Основна модель —',
-lbl_v_manufacturer: 'Виробник',
-lbl_v_type: 'Вид транспорту / Тип',
-lbl_v_built: 'Виготовлено / Построен',
-lbl_v_factory: 'Заводський номер',
-lbl_v_vin: 'VIN-код',
-lbl_v_purpose: 'Призначення / Назначение',
-lbl_v_date_from: 'На підприємстві з (дата)',
-lbl_v_history: 'Історія / История',
-md_tab_fleet: 'Флот',
-md_tab_stats: 'Статистика',
-md_tab_photos: 'Фотографії',
-md_tab_geo: 'Географія',
-md_hide_submodels: 'Сховати дочірні моделі',
-md_show_preview: 'Показувати прев’ю',
-md_fleet_by_year: 'Флот за роками випуску:',
-md_geo_struct: 'Географічна структура флоту:',
-md_all_purposes: 'Усі призначення',
-md_year_place: 'Рік випуску / місце',
-md_admin_unit: 'Адміністративна одиниця',
-md_total: 'Всього',
-md_brand: 'Бренд',
-md_model_type: 'Тип моделі',
-md_years_prod: 'Роки виробництва',
-md_build_method: 'Спосіб створення',
-md_submodels: 'Підмоделі',
-company_systems: 'Обслуговує системи',
-company_systems_ph: 'Запорізький тролейбус · Тролейбус',
-company_divisions_heading: 'Підрозділи',
-company_active_only: 'Лише діючі',
-btn_add_division: 'Додати підрозділ',
-modal_add_division: 'Новий підрозділ',
-label_parent_company: 'Головне підприємство',
-opt_no_parent_company: '— Головне підприємство —',
-div_th_name: 'Назва',
-div_th_type: 'Тип',
-div_th_routes: 'Маршрутні перевезення',
-div_th_fleet: 'Флот',
-div_th_modes: 'Види транспорту',
-div_modes_ph: 'bus, trolleybus, tram',
 div_subdesc_ph: 'Короткий опис підрозділу / автоколони...'
             },
             ru: {
@@ -2141,6 +2092,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         // 7. НАВІГАЦІЯ ТА ГОЛОВНИЙ РЕНДЕР
         // --------------------------------------------------------
         function navigate(view, cityId = null) {
+            if (view === 'moderation' && !isAdmin() && !canEditAnyCity()) { showToast('Доступ заборонено', true); return; }
             state.currentView = view;
             if (cityId !== null) {
                 if (view === 'companyDetail') state.activeCompanyId = cityId;
@@ -2433,6 +2385,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         }
 
         function openCityModal(cityId = null) {
+            if (!isAdmin()) { showToast('Доступ заборонено', true); return; }
             const city = cityId ? state.cities.find(c => c.id === cityId) : null;
             const countryList = getAllCountryNames();
             const safeIdArg = city ? `'${escapeJsArg(city.id)}'` : 'null';
@@ -2465,6 +2418,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
 
         async function handleCitySubmit(e, cityId) {
             e.preventDefault();
+            if (!isAdmin()) { showToast('Доступ заборонено', true); return; }
             const title = document.getElementById('cityTitleInput').value.trim();
             const country = document.getElementById('cityCountryInput').value.trim();
             const description = document.getElementById('cityDescInput').value.trim();
@@ -2486,6 +2440,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         }
 
         function confirmDeleteCity(cityId) {
+            if (!isAdmin()) { showToast('Доступ заборонено', true); return; }
             const city = state.cities.find(c => c.id === cityId);
             if (!city) return;
             openModal(t('modal_delete_city'), `
@@ -2498,6 +2453,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         }
 
         async function executeDeleteCity(cityId) {
+            if (!isAdmin()) { showToast('Доступ заборонено', true); return; }
             await dbDelete('cities', cityId);
             closeModal();
             if (state.currentView === 'cityDetail' && state.activeCityId === cityId) navigate('cities');
@@ -2505,6 +2461,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         }
 
         function openEditorsModal(cityId) {
+            if (!isAdmin()) { showToast('Доступ заборонено', true); return; }
             const city = state.cities.find(c => c.id === cityId);
             if (!city) return;
             const editors = Array.isArray(city.editors) ? city.editors : [];
@@ -2535,6 +2492,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         }
 
         async function toggleCityEditor(cityId, nickname) {
+            if (!isAdmin()) { showToast('Доступ заборонено', true); return; }
             const city = state.cities.find(c => c.id === cityId);
             if (!city) return;
             const editors = Array.isArray(city.editors) ? [...city.editors] : [];
@@ -2756,6 +2714,8 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
 
         function openVehicleModal(vehicleId = null, preselectedCityId = null) {
             const v = vehicleId ? state.vehicles.find(x => x.id === vehicleId) : null;
+            if (v && !isLocalEditorOfCity(v.cityId)) { showToast('Доступ заборонено', true); return; }
+            if (!v && preselectedCityId && !isLocalEditorOfCity(preselectedCityId)) { showToast('Доступ заборонено', true); return; }
             const editableCities = getEditableCities();
             if (editableCities.length === 0) {
                 showToast(t('toast_create_city_first'), true);
@@ -2866,6 +2826,8 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
 
 async function handleVehicleSubmit(e, vehicleId) {
             e.preventDefault();
+            const _targetCityId = document.getElementById('vCityId').value;
+            if (!isLocalEditorOfCity(_targetCityId)) { showToast('Доступ заборонено', true); return; }
             const newModelName = document.getElementById('vNewModel').value.trim();
             const selectedModel = document.getElementById('vModelSelect').value;
             const modelName = newModelName || selectedModel;
@@ -2914,11 +2876,15 @@ async function handleVehicleSubmit(e, vehicleId) {
         }
 
         async function deleteVehicle(vehicleId) {
+            const v = state.vehicles.find(x => x.id === vehicleId);
+            if (!v || !isLocalEditorOfCity(v.cityId)) { showToast('Доступ заборонено', true); return; }
             await dbDelete('vehicles', vehicleId);
             showToast(t('toast_record_deleted'));
         }
 function openCompanyModal(companyId = null, preParentId = null) {
     const existing = companyId ? (state.companies || []).find(c => c.id === companyId) : null;
+    if (existing && !isLocalEditorOfCity(existing.cityId)) { showToast('Доступ заборонено', true); return; }
+    if (!existing && !canEditAnyCity()) { showToast('Доступ заборонено', true); return; }
     const parentIdVal = existing ? (existing.parentId || '') : (preParentId || '');
     const parentCompany = parentIdVal ? (state.companies || []).find(c => c.id === parentIdVal) : null;
     const defaultCityId = existing?.cityId || parentCompany?.cityId || (state.cities[0]?.id || '');
@@ -2980,9 +2946,7 @@ function openCompanyModal(companyId = null, preParentId = null) {
                     <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(t('company_website'))}</label>
                     <input id="cWebsite" type="text" value="${escapeHtml(existing?.website || '')}" placeholder="zet.zp.ua" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm">
                 </div>
-                <div>
-                    
-                </div>
+
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -3013,6 +2977,8 @@ function openCompanyModal(companyId = null, preParentId = null) {
 
 async function handleCompanySubmit(e, companyId = null) {
     e.preventDefault();
+    const _coCityId = document.getElementById('cCityId').value;
+    if (!isLocalEditorOfCity(_coCityId)) { showToast('Доступ заборонено', true); return; }
     const parentId = document.getElementById('cParentId').value || null;
     const parentObj = parentId ? (state.companies || []).find(c => c.id === parentId) : null;
     const payload = {
@@ -3606,6 +3572,7 @@ function renderCompanyDetailView() {
         }
 
         function openAddModelModal() {
+            if (!isAdmin() && !canEditAnyCity()) { showToast('Доступ заборонено', true); return; }
             const parents = state.models.filter(m => !m.parentId);
             openModal(t('modal_add_model'), `
                 <form onsubmit="handleAddModel(event)" class="space-y-4">
@@ -3637,6 +3604,7 @@ function renderCompanyDetailView() {
 
         async function handleAddModel(e) {
             e.preventDefault();
+            if (!isAdmin() && !canEditAnyCity()) { showToast('Доступ заборонено', true); return; }
             const name = document.getElementById('newModelNameInput').value.trim();
             const parentId = document.getElementById('newModelParentInput').value || null;
             const manufacturer = document.getElementById('newModelMfrInput').value || '';
@@ -3832,6 +3800,7 @@ function renderCompanyDetailView() {
         }
 
         async function deleteModel(id) {
+            if (!isAdmin()) { showToast('Доступ заборонено', true); return; }
             await dbDelete('models', id);
             showToast(t('toast_model_deleted'));
         }
@@ -4090,6 +4059,10 @@ function renderCompanyDetailView() {
         }
 
         async function deletePhoto(photoId) {
+            const p = state.photos.find(x => x.id === photoId);
+            if (!p) return;
+            const canDel = isAdmin() || isLocalEditorOfCity(p.cityId) || (state.currentUser && p.author === state.currentUser.nickname && p.moderationStatus !== 'approved');
+            if (!canDel) { showToast('Доступ заборонено', true); return; }
             await dbDelete('photos', photoId);
             closeModal();
             showToast(t('toast_photo_deleted'));
@@ -4153,6 +4126,8 @@ function renderCompanyDetailView() {
         }
 
         async function approvePhoto(photoId) {
+            const p = state.photos.find(x => x.id === photoId);
+            if (!p || !isLocalEditorOfCity(p.cityId)) { showToast('Доступ заборонено', true); return; }
             await dbUpdate('photos', photoId, {
                 moderationStatus: 'approved',
                 rejectReason: '',
@@ -4163,6 +4138,8 @@ function renderCompanyDetailView() {
         }
 
         function openRejectPhotoModal(photoId) {
+            const p = state.photos.find(x => x.id === photoId);
+            if (!p || !isLocalEditorOfCity(p.cityId)) { showToast('Доступ заборонено', true); return; }
             const presets = [
                 t('reject_preset_1'),
                 t('reject_preset_2'),
@@ -4197,6 +4174,8 @@ function renderCompanyDetailView() {
 
         async function handleRejectPhotoSubmit(e, photoId) {
             e.preventDefault();
+            const p = state.photos.find(x => x.id === photoId);
+            if (!p || !isLocalEditorOfCity(p.cityId)) { showToast('Доступ заборонено', true); return; }
             const checked = Array.from(document.querySelectorAll('input[name="rejectPreset"]:checked')).map(el => el.value);
             const custom = document.getElementById('rejectCustomReason').value.trim();
             if (custom) checked.push(custom);
