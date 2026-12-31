@@ -361,7 +361,7 @@
                 label_city_req: 'Місто *',
                 label_depot_req: 'Підприємство / Депо *',
                 ph_depot_ex: 'Напр: Депо №1',
-                label_fleet_req: 'Бортовий номер *',
+                label_fleet_req: 'Бортовий номер',
                 label_plate: 'Держномер',
                 label_model_req: 'Модель *',
                 opt_select_model: '— Оберіть модель —',
@@ -586,7 +586,7 @@
                 label_city_req: 'Город *',
                 label_depot_req: 'Предприятие / Депо *',
                 ph_depot_ex: 'Напр: Депо №1',
-                label_fleet_req: 'Бортовой номер *',
+                label_fleet_req: 'Бортовой номер',
                 label_plate: 'Госномер',
                 label_model_req: 'Модель *',
                 opt_select_model: '— Выберите модель —',
@@ -811,7 +811,7 @@
                 label_city_req: 'City *',
                 label_depot_req: 'Operator / Depot *',
                 ph_depot_ex: 'e.g. Depot #1',
-                label_fleet_req: 'Fleet number *',
+                label_fleet_req: 'Fleet number',
                 label_plate: 'License plate',
                 label_model_req: 'Model *',
                 opt_select_model: '— Select model —',
@@ -1036,7 +1036,7 @@
                 label_city_req: 'Miasto *',
                 label_depot_req: 'Przedsiębiorstwo / Zajezdnia *',
                 ph_depot_ex: 'Np. Zajezdnia nr 1',
-                label_fleet_req: 'Numer taborowy *',
+                label_fleet_req: 'Numer taborowy',
                 label_plate: 'Numer rejestracyjny',
                 label_model_req: 'Model *',
                 opt_select_model: '— Wybierz model —',
@@ -1261,7 +1261,7 @@
                 label_city_req: 'Stadt *',
                 label_depot_req: 'Betreiber / Betriebshof *',
                 ph_depot_ex: 'z. B. Betriebshof 1',
-                label_fleet_req: 'Wagennummer *',
+                label_fleet_req: 'Wagennummer',
                 label_plate: 'Kennzeichen',
                 label_model_req: 'Modell *',
                 opt_select_model: '— Modell wählen —',
@@ -2262,7 +2262,8 @@
         // --------------------------------------------------------
         function renderFleetBadge(fleetNumber, statusId) {
             const st = STATUS_MAP[statusId] || STATUS_MAP.unknown;
-            return `<span class="fleet-badge" style="border-color:${st.border}; color:${st.text};">${escapeHtml(fleetNumber)}</span>`;
+            const label = (fleetNumber && String(fleetNumber).trim()) ? String(fleetNumber).trim() : 'б/н';
+            return `<span class="fleet-badge" style="border-color:${st.border}; color:${st.text};">${escapeHtml(label)}</span>`;
         }
 
         function resetDbFilters() {
@@ -2403,7 +2404,7 @@
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_fleet_req'))}</label>
-                            <input id="vFleet" required type="text" value="${v ? escapeHtml(v.fleetNumber) : ''}" placeholder="4317" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                            <input id="vFleet" type="text" value="${v ? escapeHtml(v.fleetNumber) : ''}" placeholder="4317 / б/н" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_plate'))}</label>
@@ -2471,7 +2472,7 @@ async function handleVehicleSubmit(e, vehicleId) {
                 cityId: document.getElementById('vCityId').value,
                 companyId,
                 depot: selectedCompany ? selectedCompany.name : document.getElementById('vDepot').value.trim(),
-                fleetNumber: document.getElementById('vFleet').value.trim(),
+                fleetNumber: document.getElementById('vFleet').value.trim() || 'б/н',
                 plate: document.getElementById('vPlate').value.trim(),
                 model: modelName,
                 year: document.getElementById('vYear').value.trim(),
