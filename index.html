@@ -2221,7 +2221,7 @@
             `, 'max-w-xl');
         }
 
-        async function handleVehicleSubmit(e, vehicleId) {
+async function handleVehicleSubmit(e, vehicleId) {
             e.preventDefault();
             const newModelName = document.getElementById('vNewModel').value.trim();
             const selectedModel = document.getElementById('vModelSelect').value;
@@ -2235,9 +2235,14 @@
                 await dbCreate('models', { name: newModelName, createdAt: new Date().toISOString() });
             }
 
+            const companySelect = document.getElementById('vCompanyId');
+            const companyId = companySelect ? companySelect.value : '';
+            const selectedCompany = (state.companies || []).find(c => c.id === companyId);
+
             const payload = {
                 cityId: document.getElementById('vCityId').value,
-                depot: document.getElementById('vDepot').value.trim(),
+                companyId,
+                depot: selectedCompany ? selectedCompany.name : document.getElementById('vDepot').value.trim(),
                 fleetNumber: document.getElementById('vFleet').value.trim(),
                 plate: document.getElementById('vPlate').value.trim(),
                 model: modelName,
