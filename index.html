@@ -2807,9 +2807,11 @@
 
         // Старт
         initApp();
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-
+        </script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script>
   const firebaseConfig = {
     apiKey: "AIzaSyBS-CWgGn4aNc_wgY-965kH80yoAgMisco",
     authDomain: "rbxtrans-cb8e8.firebaseapp.com",
@@ -2819,8 +2821,11 @@
     appId: "1:149809392352:web:955aa784e603c4266b3e85"
   };
 
-  const app = initializeApp(firebaseConfig);
-  window.firebaseApp = app;
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  window.db = firebase.firestore();
+  window.auth = firebase.auth();
 </script>
 </body>
 </html>
