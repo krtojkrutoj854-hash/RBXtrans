@@ -36,8 +36,135 @@
             from { opacity: 0; transform: translateY(3px); }
             to { opacity: 1; transform: translateY(0); }
         }
+    
+        /* Dark theme support */
+        html.dark body {
+            background-color: #0b1120;
+            color: #e2e8f0;
+        }
+        html.dark header,
+        html.dark footer {
+            background-color: #0f172a !important;
+            border-color: #1e293b !important;
+        }
+        html.dark .bg-white {
+            background-color: #111827 !important;
+            border-color: #1f2937 !important;
+            color: #e2e8f0;
+        }
+        html.dark .bg-slate-50,
+        html.dark .bg-slate-50\/70,
+        html.dark .bg-slate-50\/80 {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        html.dark .bg-slate-100 {
+            background-color: #1e293b !important;
+            color: #cbd5e1;
+        }
+        html.dark .text-slate-900,
+        html.dark .text-slate-800 {
+            color: #f1f5f9 !important;
+        }
+        html.dark .text-slate-700,
+        html.dark .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        html.dark .text-slate-500,
+        html.dark .text-slate-400 {
+            color: #94a3b8 !important;
+        }
+        html.dark .border-slate-200,
+        html.dark .border-slate-300,
+        html.dark .border-slate-100 {
+            border-color: #334155 !important;
+        }
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            background-color: #0f172a !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+        html.dark .fleet-badge {
+            background-color: #0f172a !important;
+        }
+        html.dark .hover\:bg-slate-50:hover,
+        html.dark .hover\:bg-slate-100:hover {
+            background-color: #1e293b !important;
+        }
+        html.dark .bg-blue-50 {
+            background-color: rgba(30, 58, 138, 0.35) !important;
+            color: #93c5fd !important;
+            border-color: rgba(59, 130, 246, 0.4) !important;
+        }
     </style>
 </head>
+<!--
+FIRESTORE_RULES_START
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.uid == '0FASfeVKn7WBBcGn95QCbJsn9x02' ||
+        request.auth.token.email == 'krtojkrutoj854@gmail.com'
+      );
+    }
+    function userDoc() {
+      return get(/databases/$(database)/documents/artifacts/rbxtrans-default/public/data/users/$(request.auth.uid));
+    }
+    function isEditor() {
+      return isSignedIn() && (
+        isAdmin() ||
+        (
+          exists(/databases/$(database)/documents/artifacts/rbxtrans-default/public/data/users/$(request.auth.uid)) &&
+          userDoc().data.role in ['editor', 'moderator', 'admin']
+        )
+      );
+    }
+    function isCityEditor(cityId) {
+      return isSignedIn() && (
+        isAdmin() ||
+        (
+          cityId is string &&
+          exists(/databases/$(database)/documents/artifacts/rbxtrans-default/public/data/cities/$(cityId)) &&
+          exists(/databases/$(database)/documents/artifacts/rbxtrans-default/public/data/users/$(request.auth.uid)) &&
+          userDoc().data.nickname in get(/databases/$(database)/documents/artifacts/rbxtrans-default/public/data/cities/$(cityId)).data.editors
+        )
+      );
+    }
+    match /artifacts/{appId}/public/data/{col}/{docId} {
+      allow read: if true;
+      allow create: if isSignedIn() && request.auth.uid == docId
+        && (!('role' in request.resource.data) || request.resource.data.role == 'user')
+        && col == 'users';
+      allow update: if isAdmin() || (
+        col == 'users' && isSignedIn() && request.auth.uid == docId
+        && request.resource.data.role == resource.data.role
+      );
+      allow delete: if isAdmin() && col == 'users';
+      allow create, delete: if isAdmin() && col in ['cities', 'countries', 'manufacturers', 'companies'];
+      allow update: if col in ['countries', 'manufacturers'] ? isAdmin()
+        : (col == 'cities' ? isCityEditor(docId)
+        : (col == 'companies' ? (isAdmin() || isCityEditor(resource.data.cityId)) : false));
+      allow create: if col == 'models' ? isEditor()
+        : (col == 'vehicles' ? isCityEditor(request.resource.data.cityId) : false);
+      allow update, delete: if col == 'models' ? isEditor()
+        : (col == 'vehicles' ? isCityEditor(resource.data.cityId) : false);
+      allow create: if col == 'photos' && isSignedIn()
+        && (isCityEditor(request.resource.data.cityId) || request.resource.data.moderationStatus == 'pending');
+      allow update, delete: if col == 'photos' && isCityEditor(resource.data.cityId);
+      allow create: if col in ['modelSuggestions', 'vehicleCorrections'] && isSignedIn();
+      allow update, delete: if col in ['modelSuggestions', 'vehicleCorrections'] && isEditor();
+    }
+  }
+}
+FIRESTORE_RULES_END
+-->
 <body class="min-h-screen flex flex-col">
 
     <!-- ======================= ШАПКА ======================= -->
@@ -71,6 +198,9 @@
 
                 <!-- Блок мови та користувача -->
                 <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" id="themeToggleBtn" onclick="toggleTheme()" class="px-2 py-1.5 text-xs font-semibold rounded-md border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors" title="Тема">
+                        <i id="themeIcon" class="fa-solid fa-moon"></i>
+                    </button>
                     <div class="inline-flex items-center rounded-md border border-slate-200 bg-slate-100 p-0.5 text-[11px] font-bold" id="langSwitcher">
                         <button type="button" data-lang="uk" onclick="setLanguage('uk')" class="lang-btn px-1.5 py-1 rounded transition-colors">UA</button>
                         <button type="button" data-lang="ru" onclick="setLanguage('ru')" class="lang-btn px-1.5 py-1 rounded transition-colors">RU</button>
@@ -1923,7 +2053,36 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             }
         }
 
-        async function initApp() {
+        async 
+        const THEME_KEY = 'rbxtrans_theme';
+        function applyTheme(theme) {
+            const isDark = theme === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon';
+        }
+        function toggleTheme() {
+            const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+            try { localStorage.setItem(THEME_KEY, next); } catch (err) {}
+            applyTheme(next);
+        }
+        function initTheme() {
+            let saved = 'light';
+            try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (err) {}
+            applyTheme(saved);
+        }
+        const FIRESTORE_RULES_TEXT = `rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /artifacts/{appId}/public/data/{col}/{docId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null;
+    }
+  }
+}`;
+
+        function initApp() {
+            initTheme();
             applyStaticTranslations();
             populateStatusFilter();
 
@@ -4430,6 +4589,7 @@ function renderCompanyDetailView() {
             openRejectPhotoModal,
             handleRejectPhotoSubmit,
             openMyUploadsModal,
+            toggleTheme,
             closeModal,
             handleModalOverlayClick
         });
