@@ -2609,8 +2609,8 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         // --------------------------------------------------------
         function renderFleetBadge(fleetNumber, statusId, fallbackPlate = '') {
             const st = STATUS_MAP[statusId] || STATUS_MAP.unknown;
-            const raw = (fleetNumber && String(fleetNumber).trim()) ? String(fleetNumber).trim() : (fallbackPlate ? String(fallbackPlate).trim() : '');
-            if (!raw) return `<span class="text-xs text-slate-400">—</span>`;
+            const raw = (fleetNumber && String(fleetNumber).trim()) ? String(fleetNumber).trim() : '';
+            if (!raw) return '';
             return `<span class="fleet-badge" style="border-color:${st.border}; color:${st.text};">${escapeHtml(raw)}</span>`;
         }
 
@@ -3286,9 +3286,9 @@ function renderCompanyDetailView() {
                                     ${co && co.parentName ? `<span class="text-xs font-semibold text-slate-700 flex items-center gap-1"><i class="fa-solid fa-arrow-left text-slate-500 text-[10px]"></i>${escapeHtml(co.parentName)}</span>` : ''}
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <span class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md border-2 border-slate-600 bg-white text-xl font-extrabold text-slate-800 shadow-xs tracking-wide" style="border-color:${st.border}; color:${st.text};">
-                                        ${escapeHtml(v.fleetNumber || v.plate || '—')}
-                                    </span>
+                                    ${v.fleetNumber ? `<span class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md border-2 border-slate-600 bg-white text-xl font-extrabold text-slate-800 shadow-xs tracking-wide" style="border-color:${st.border}; color:${st.text};">
+                                        ${escapeHtml(v.fleetNumber)}
+                                    </span>` : ''}
                                     ${v.plate ? `<span class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md border-2 border-slate-600 bg-white text-xl font-extrabold text-slate-800 shadow-xs tracking-wide font-mono">${escapeHtml(v.plate)}</span>` : ''}
                                 </div>
                                 <div class="leading-tight">
