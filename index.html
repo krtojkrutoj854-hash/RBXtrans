@@ -2,6 +2,12 @@
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
+    <script>
+        try {
+            const th = localStorage.getItem('rbxtrans_theme');
+            if (th === 'dark' || (!th && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+        } catch (e) {}
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RBXtrans — База рухомого складу та фотогалерея</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -36,6 +42,24 @@
             from { opacity: 0; transform: translateY(3px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        html.dark { color-scheme: dark; }
+        html.dark body { background:#0f172a; color:#e2e8f0; }
+        html.dark :is(.bg-white, .fleet-badge) { background-color:#1e293b !important; }
+        html.dark :is(.bg-slate-50, .bg-slate-100, .hover\:bg-slate-50:hover, .hover\:bg-slate-100:hover) { background-color:#273449 !important; }
+        html.dark :is(.bg-slate-200, .hover\:bg-slate-200:hover) { background-color:#334155 !important; }
+        html.dark .bg-blue-50 { background-color:#172554 !important; }
+        html.dark .bg-amber-50 { background-color:#451a03 !important; }
+        html.dark .bg-rose-50, html.dark .hover\:bg-rose-50:hover { background-color:#4c0519 !important; }
+        html.dark .bg-emerald-50 { background-color:#022c22 !important; }
+        html.dark :is(.text-slate-900, .text-slate-800, .text-slate-700) { color:#f1f5f9 !important; }
+        html.dark :is(.text-slate-600, .text-slate-500) { color:#a8b6ca !important; }
+        html.dark :is(.text-blue-700, .text-blue-600) { color:#93c5fd !important; }
+        html.dark :is(.border-slate-100, .border-slate-200, .border-slate-300) { border-color:#3b4a61 !important; }
+        html.dark :is(.divide-slate-100, .divide-slate-200) > * { border-color:#3b4a61 !important; }
+        html.dark :is(input, select, textarea) { background-color:#0f172a !important; color:#f1f5f9; }
+        html.dark :is([style*="#262626"]) { color:#e5e5e5 !important; }
+        html.dark .fleet-badge[style*="#262626"] { border-color:#a3a3a3 !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -43,7 +67,7 @@
     <!-- ======================= ШАПКА ======================= -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between gap-3 py-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-3 py-2.5">
                 <!-- Логотип -->
                 <button type="button" onclick="navigate('cities')" class="flex items-center gap-2.5 shrink-0 focus:outline-none">
                     <div class="w-9 h-9 rounded-lg bg-blue-700 text-white flex items-center justify-center shadow-sm">
@@ -78,6 +102,7 @@
                         <button type="button" data-lang="pl" onclick="setLanguage('pl')" class="lang-btn px-1.5 py-1 rounded transition-colors">PL</button>
                         <button type="button" data-lang="de" onclick="setLanguage('de')" class="lang-btn px-1.5 py-1 rounded transition-colors">DE</button>
                     </div>
+                    <button type="button" onclick="toggleTheme()" data-i18n-title="theme_toggle" class="w-8 h-8 rounded-md border border-slate-200 bg-white text-slate-600"><i class="fa-solid fa-circle-half-stroke"></i></button>
                     <div id="authHeaderArea" class="flex items-center gap-2 shrink-0"></div>
                 </div>
             </div>
@@ -99,6 +124,9 @@
                 <button type="button" data-view="statuses" onclick="navigate('statuses')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-tags text-xs"></i> <span data-i18n="nav_statuses">Статуси</span>
                 </button>
+                <button type="button" data-view="rules" onclick="navigate('rules')" class="nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5">
+                    <i class="fa-solid fa-book text-xs"></i> <span data-i18n="nav_rules">Правила</span>
+                </button>
                 <button type="button" id="navModerationBtn" data-view="moderation" onclick="navigate('moderation')" class="nav-btn hidden px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5">
                     <i class="fa-solid fa-shield-halved text-xs"></i> <span data-i18n="nav_moderation">Модерація</span>
                     <span id="moderationBadge" class="hidden ml-0.5 px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-600 text-white leading-tight">0</span>
@@ -119,7 +147,7 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <select id="citiesFilterCountry" onchange="renderCitiesView()" class="px-3 py-1.5 text-sm bg-white border border-slate-200 rounded-md outline-none focus:border-blue-600 shadow-sm">
-                        <option value="">Усі країни</option>
+                        <option value="" data-i18n="all_countries">Усі країни</option>
                     </select>
                     <div id="citiesHeaderActions" class="flex items-center gap-2"></div>
                 </div>
@@ -160,10 +188,10 @@
             <div class="bg-white border border-slate-200 rounded-lg p-3.5 shadow-sm">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
                     <select id="dbFilterCity" onchange="renderDatabaseView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-blue-600">
-                        <option value="">Усі міста</option>
+                        <option value="" data-i18n="all_cities">Усі міста</option>
                     </select>
                     <select id="dbFilterModel" onchange="renderDatabaseView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-blue-600">
-                        <option value="">Усі моделі</option>
+                        <option value="" data-i18n="all_models">Усі моделі</option>
                     </select>
                     <select id="dbFilterStatus" onchange="renderDatabaseView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-blue-600">
                         <option value="">Будь-який статус</option>
@@ -208,7 +236,7 @@
 
             <div class="bg-white border border-slate-200 rounded-lg p-3 shadow-sm flex flex-wrap items-center gap-2.5">
                 <select id="galleryFilterCity" onchange="renderGalleryView()" class="px-3 py-1.5 text-sm bg-slate-50 border border-slate-200 rounded-md outline-none focus:border-blue-600">
-                    <option value="">Усі міста</option>
+                    <option value="" data-i18n="all_cities">Усі міста</option>
                 </select>
                 <span class="text-xs text-slate-500 ml-auto"><span data-i18n="total_photos">Усього фото:</span> <strong id="galleryCount" class="text-slate-900">0</strong></span>
             </div>
@@ -239,6 +267,10 @@
                 </div>
             </div>
             <div id="moderationList" class="space-y-4"></div>
+        </section>
+        <section id="view-rules" class="view-section hidden space-y-4 fade-in">
+            <h1 class="text-xl font-bold text-slate-900" data-i18n="nav_rules">Правила</h1>
+            <ol id="rulesList" class="max-w-2xl list-decimal pl-10 pr-5 py-4 space-y-2 text-sm text-slate-700 bg-white border border-slate-200 rounded-lg"></ol>
         </section>
     </main>
 
@@ -294,6 +326,14 @@
 
         const I18N = {
             uk: {
+                nav_rules: "Правила",
+                theme_toggle: "Змінити тему",
+                def_purpose: "Пасажирський",
+                def_carrier: "Перевізник",
+                def_branch: "Філія/депо/парк",
+                ph_history: "11.2016 - прибуття на підприємство",
+                err_db: "Не вдалося зберегти в базі. Перевірте з’єднання та права доступу.",
+                err_vehicle: "Помилка збереження ТЗ",
                 page_title: 'RBXtrans — База рухомого складу та фотогалерея',
                 brand_subtitle: 'База даних транспорту',
                 search_placeholder: 'Пошук: борт №, держномер, модель, місто...',
@@ -611,6 +651,63 @@ div_modes_ph: 'bus, trolleybus, tram',
 div_subdesc_ph: 'Короткий опис підрозділу / автоколони...'
             },
             ru: {
+                nav_rules: "Правила",
+                theme_toggle: "Сменить тему",
+                def_purpose: "Пассажирский",
+                def_carrier: "Перевозчик",
+                def_branch: "Филиал/депо/парк",
+                ph_history: "11.2016 - прибытие на предприятие",
+                err_db: "Не удалось сохранить в базе. Проверьте соединение и права доступа.",
+                err_vehicle: "Ошибка сохранения ТС",
+                mfr_heading: "Производители",
+                btn_add_mfr: "Добавить производителя",
+                modal_add_mfr: "Новый производитель",
+                label_mfr_name: "Название производителя *",
+                ph_mfr_name: "Например: ОАО «МАЗ»",
+                label_mfr_country: "Страна",
+                label_mfr_type: "Вид транспорта",
+                label_parent_model: "Родительская модель (для подмодели)",
+                opt_no_parent_model: "— Основная модель —",
+                lbl_v_manufacturer: "Производитель",
+                lbl_v_type: "Вид транспорта / Тип",
+                lbl_v_built: "Построен",
+                lbl_v_factory: "Заводской номер",
+                lbl_v_vin: "VIN-код",
+                lbl_v_purpose: "Назначение",
+                lbl_v_date_from: "На предприятии с (дата)",
+                lbl_v_history: "История",
+                md_tab_fleet: "Флот",
+                md_tab_stats: "Статистика",
+                md_tab_photos: "Фотографии",
+                md_tab_geo: "География",
+                md_hide_submodels: "Скрыть дочерние модели",
+                md_show_preview: "Показывать превью",
+                md_fleet_by_year: "Флот по годам выпуска:",
+                md_geo_struct: "Географическая структура флота:",
+                md_all_purposes: "Все назначения",
+                md_year_place: "Год выпуска / место",
+                md_admin_unit: "Административная единица",
+                md_total: "Всего",
+                md_brand: "Бренд",
+                md_model_type: "Тип модели",
+                md_years_prod: "Годы производства",
+                md_build_method: "Способ постройки",
+                md_submodels: "Подмодели",
+                company_systems: "Обслуживает системы",
+                company_systems_ph: "Запорожский троллейбус · Троллейбус",
+                company_divisions_heading: "Подразделения",
+                company_active_only: "Только действующие",
+                btn_add_division: "Добавить подразделение",
+                modal_add_division: "Новое подразделение",
+                label_parent_company: "Головное предприятие",
+                opt_no_parent_company: "— Головное предприятие —",
+                div_th_name: "Название",
+                div_th_type: "Тип",
+                div_th_routes: "Маршрутные перевозки",
+                div_th_fleet: "Флот",
+                div_th_modes: "Виды транспорта",
+                div_modes_ph: "bus, trolleybus, tram",
+                div_subdesc_ph: "Краткое описание подразделения / автоколонны...",
                 page_title: 'RBXtrans — База подвижного состава и фотогалерея',
                 brand_subtitle: 'База данных транспорта',
                 search_placeholder: 'Поиск: борт №, госномер, модель, город...',
@@ -853,6 +950,14 @@ vd_history: 'История',
 vd_no_fleet: 'б/н'
             },
             en: {
+                nav_rules: "Rules",
+                theme_toggle: "Toggle theme",
+                def_purpose: "Passenger",
+                def_carrier: "Operator",
+                def_branch: "Branch/depot",
+                ph_history: "11.2016 - arrived at the operator",
+                err_db: "Could not save to the database. Check your connection and permissions.",
+                err_vehicle: "Could not save the vehicle",
                 page_title: 'RBXtrans — Fleet Database & Photo Gallery',
                 brand_subtitle: 'Transit Fleet Database',
                 search_placeholder: 'Search: fleet #, plate, model, city...',
@@ -1144,6 +1249,14 @@ div_modes_ph: 'bus, trolleybus, tram',
 div_subdesc_ph: 'Short description of division / column...'
             },
             pl: {
+                nav_rules: "Zasady",
+                theme_toggle: "Zmień motyw",
+                def_purpose: "Pasażerski",
+                def_carrier: "Przewoźnik",
+                def_branch: "Oddział/zajezdnia",
+                ph_history: "11.2016 - przybycie do przewoźnika",
+                err_db: "Nie udało się zapisać w bazie. Sprawdź połączenie i uprawnienia.",
+                err_vehicle: "Błąd zapisu pojazdu",
                 page_title: 'RBXtrans — Baza taboru i galeria zdjęć',
                 brand_subtitle: 'Baza danych transportu',
                 search_placeholder: 'Szukaj: nr taborowy, rejestracja, model, miasto...',
@@ -1435,6 +1548,14 @@ div_modes_ph: 'bus, trolleybus, tram',
 div_subdesc_ph: 'Krótki opis jednostki / kolumny...'
             },
             de: {
+                nav_rules: "Regeln",
+                theme_toggle: "Design wechseln",
+                def_purpose: "Personenverkehr",
+                def_carrier: "Betreiber",
+                def_branch: "Filiale/Depot",
+                ph_history: "11.2016 - Ankunft beim Betreiber",
+                err_db: "Speichern fehlgeschlagen. Prüfen Sie Verbindung und Berechtigungen.",
+                err_vehicle: "Fahrzeug konnte nicht gespeichert werden",
                 page_title: 'RBXtrans — Fahrzeugdatenbank & Fotogalerie',
                 brand_subtitle: 'Verkehrsdatenbank',
                 search_placeholder: 'Suche: Wagen-Nr., Kennzeichen, Modell, Stadt...',
@@ -1730,6 +1851,15 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         // --------------------------------------------------------
         // 1. ТОЧНІ 14 СТАТУСІВ ALLTRANSUA (UA / RU / EN / PL / DE)
         // --------------------------------------------------------
+        const RULES = {"uk": ["Поважайте інших: без образ, погроз і спаму.", "Додавайте лише правдиві дані про транспорт і за можливості перевіряйте їх.", "Завантажуйте власні фото або ті, на публікацію яких маєте дозвіл.", "Транспорт на фото має бути добре видно; розмиті знімки та дублікати відхиляються.", "Не публікуйте особисті дані людей.", "Кожне фото може перевірятися модератором перед публікацією.", "Помітили помилку? Надішліть виправлення на сторінці транспортного засобу.", "За порушення правил матеріали можуть видалити."], "ru": ["Уважайте других: без оскорблений, угроз и спама.", "Добавляйте только правдивые данные о транспорте и по возможности проверяйте их.", "Загружайте свои фото или те, на публикацию которых есть разрешение.", "Транспорт на фото должен быть хорошо виден; размытые снимки и дубликаты отклоняются.", "Не публикуйте личные данные людей.", "Каждое фото может проверяться модератором перед публикацией.", "Заметили ошибку? Отправьте исправление на странице транспортного средства.", "За нарушение правил материалы могут удалить."], "en": ["Respect others: no insults, threats or spam.", "Add only accurate transport data and check it where you can.", "Upload your own photos or ones you have permission to publish.", "The vehicle must be clearly visible; blurry shots and duplicates are rejected.", "Do not publish people’s personal data.", "A moderator may review each photo before it is published.", "Found a mistake? Send a correction from the vehicle page.", "Content that breaks the rules may be removed."], "pl": ["Szanuj innych: bez obelg, gróźb i spamu.", "Dodawaj tylko prawdziwe dane o pojazdach i w miarę możliwości je sprawdzaj.", "Przesyłaj własne zdjęcia lub takie, na których publikację masz zgodę.", "Pojazd musi być dobrze widoczny; nieostre zdjęcia i duplikaty są odrzucane.", "Nie publikuj danych osobowych.", "Moderator może sprawdzić każde zdjęcie przed publikacją.", "Widzisz błąd? Wyślij poprawkę ze strony pojazdu.", "Treści łamiące zasady mogą zostać usunięte."], "de": ["Respektieren Sie andere: keine Beleidigungen, Drohungen oder Spam.", "Tragen Sie nur korrekte Fahrzeugdaten ein und prüfen Sie diese nach Möglichkeit.", "Laden Sie eigene Fotos hoch oder solche, die Sie veröffentlichen dürfen.", "Das Fahrzeug muss gut erkennbar sein; unscharfe Bilder und Duplikate werden abgelehnt.", "Veröffentlichen Sie keine personenbezogenen Daten.", "Ein Moderator kann jedes Foto vor der Veröffentlichung prüfen.", "Fehler entdeckt? Senden Sie eine Korrektur auf der Fahrzeugseite.", "Inhalte, die gegen die Regeln verstoßen, können entfernt werden."]};
+        function renderRulesView() {
+            document.getElementById('rulesList').innerHTML = RULES[currentLang].map(r => `<li>${escapeHtml(r)}</li>`).join('');
+        }
+        function toggleTheme() {
+            const dark = document.documentElement.classList.toggle('dark');
+            try { localStorage.setItem('rbxtrans_theme', dark ? 'dark' : 'light'); } catch (e) {}
+        }
+
         const STATUSES = [
             { id: 'working',              uk: 'Працює',                         ru: 'Работает',                        en: 'Operational',                  pl: 'Działa',                              de: 'In Betrieb',                 border: '#262626', text: '#262626' },
             { id: 'new',                  uk: 'Новий',                          ru: 'Новый',                           en: 'New',                          pl: 'Nowy',                                de: 'Neu',                        border: '#16a34a', text: '#16a34a' },
@@ -1854,7 +1984,9 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                     const docRef = await colRef.add(data);
                     return docRef.id;
                 } catch (err) {
-                    console.warn('Firestore create failed, using localStorage:', err);
+                    console.warn('Firestore create failed:', err);
+                    showToast(t('err_db'), true);
+                    throw err;
                 }
             }
             const id = colName + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
@@ -1873,7 +2005,9 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                     await colRef.doc(id).update(patch);
                     return;
                 } catch (err) {
-                    console.warn('Firestore update failed, using localStorage:', err);
+                    console.warn('Firestore update failed:', err);
+                    showToast(t('err_db'), true);
+                    throw err;
                 }
             }
             const idx = (state[colName] || []).findIndex(x => x.id === id);
@@ -1891,7 +2025,9 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                     await colRef.doc(id).delete();
                     return;
                 } catch (err) {
-                    console.warn('Firestore delete failed, using localStorage:', err);
+                    console.warn('Firestore delete failed:', err);
+                    showToast(t('err_db'), true);
+                    throw err;
                 }
             }
             state[colName] = (state[colName] || []).filter(x => x.id !== id);
@@ -1900,6 +2036,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         }
 
         async function ensureAdminExists() {
+            if (window.db) return;
             const adminExists = state.users.some(u => u.nickname === ADMIN_NICK || u.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase());
             if (!adminExists) {
                 await dbCreate('users', {
@@ -1913,19 +2050,18 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         }
 
         function restoreSession() {
-            try {
-                const nick = localStorage.getItem(SESSION_KEY);
-                if (nick) {
-                    state.currentUser = state.users.find(u => u.nickname === nick) || null;
-                }
-            } catch (err) {
-                state.currentUser = null;
-            }
+            const u = window.auth?.currentUser;
+            if (!u || u.isAnonymous) { state.currentUser = null; return; }
+            const p = state.users.find(x => x.id === u.uid || x.uid === u.uid);
+            const isOwner = u.uid === ADMIN_UID;
+            const nickname = p?.nickname || u.displayName || (isOwner ? ADMIN_NICK : (u.email || 'User').split('@')[0]);
+            state.currentUser = { id: u.uid, uid: u.uid, email: u.email, nickname, role: isOwner ? 'admin' : (p?.role || 'user') };
         }
 
         async function initApp() {
             applyStaticTranslations();
             populateStatusFilter();
+            navigate('cities');
 
             const compatConfig = {
                 apiKey: "AIzaSyBS-CWgGn4aNc_wgY-965kH80yoAgMisco",
@@ -2032,7 +2168,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             state.photos = loadLocalCollection('photos');
             await ensureAdminExists();
             restoreSession();
-            renderAll();
+            navigate(state.currentView);
         }
 
         // --------------------------------------------------------
@@ -2090,6 +2226,10 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         function applyStaticTranslations() {
             document.documentElement.lang = currentLang;
             document.title = t('page_title');
+            document.querySelectorAll('[data-i18n-title]').forEach(el => {
+                el.title = t(el.dataset.i18nTitle);
+                el.setAttribute('aria-label', el.title);
+            });
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 el.textContent = t(el.getAttribute('data-i18n'));
             });
@@ -2174,6 +2314,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             else if (state.currentView === 'gallery') renderGalleryView();
             else if (state.currentView === 'statuses') renderStatusesView();
             else if (state.currentView === 'moderation') renderModerationView();
+            else if (state.currentView === 'rules') renderRulesView();
         }
 
         function renderModerationNavBadge() {
@@ -2247,7 +2388,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                 return;
             }
             const email = (fbUser.email || '').toLowerCase();
-            const isAdminAccount = email === ADMIN_EMAIL.toLowerCase() || fbUser.uid === ADMIN_UID;
+            const isAdminAccount = fbUser.uid === ADMIN_UID;
             const profile = state.users.find(u => u.uid === fbUser.uid || (u.email && u.email.toLowerCase() === email));
             const nickname = (preferredNick || profile?.nickname || fbUser.displayName || (isAdminAccount ? ADMIN_NICK : (email.split('@')[0] || 'User'))).trim();
             const role = isAdminAccount ? 'admin' : (profile?.role || 'user');
@@ -2852,7 +2993,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_purpose'))}</label>
-                            <input id="vPurpose" type="text" value="${v ? escapeHtml(v.purpose || 'Пасажирський') : 'Пасажирський'}" placeholder="Пасажирський" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                            <input id="vPurpose" type="text" value="${v ? escapeHtml(v.purpose || t('def_purpose')) : escapeHtml(t('def_purpose'))}" placeholder="Пасажирський" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_date_from'))}</label>
@@ -2866,7 +3007,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_history'))}</label>
-                        <textarea id="vHistory" rows="3" placeholder="11.2016 - прибуття на підприємство&#10;20.12.2016 - початок роботи на маршруті № 18" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none resize-none">${v ? escapeHtml(v.history || '') : ''}</textarea>
+                        <textarea id="vHistory" rows="3" placeholder="${escapeHtml(t('ph_history'))}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none resize-none">${v ? escapeHtml(v.history || '') : ''}</textarea>
                     </div>
 
                     <div class="flex justify-end gap-2 pt-2">
@@ -2942,7 +3083,7 @@ async function handleVehicleSubmit(e, vehicleId) {
                 }
             } catch (err) {
                 console.error('Vehicle save error:', err);
-                showToast(err?.message || 'Ошибка сохранения ТС в базу', true);
+                showToast(t('err_vehicle'), true);
             }
         }
 
@@ -2985,7 +3126,7 @@ function openCompanyModal(companyId = null, preParentId = null) {
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(t('company_type'))}</label>
-                    <input id="cType" type="text" value="${escapeHtml(existing?.type || (parentIdVal ? 'Філія/депо/парк' : 'Перевізник'))}" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm">
+                    <input id="cType" type="text" value="${escapeHtml(existing?.type || (parentIdVal ? t('def_branch') : t('def_carrier')))}" class="w-full border border-slate-300 rounded-md px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(t('company_status'))}</label>
@@ -3288,7 +3429,7 @@ function renderCompanyDetailView() {
                                                         </div>
                                                     </div>
                                                 </td>
-                                                <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(d.type || 'Філія/депо/парк')}</td>
+                                                <td class="px-4 py-3 text-xs text-slate-600">${escapeHtml(d.type || t('def_branch'))}</td>
                                                 <td class="px-4 py-3 text-center text-xs font-semibold ${dRoutes ? 'text-emerald-600' : 'text-slate-400'}">${escapeHtml(dRoutes ? t('company_routes_yes') : t('company_routes_no'))}</td>
                                                 <td class="px-4 py-3 text-center text-xs font-semibold text-slate-700">${dWork} / ${dVehs.length}</td>
                                                 
@@ -4383,6 +4524,7 @@ function renderCompanyDetailView() {
         // Експорт функцій у глобальну область
         Object.assign(window, {
             setLanguage,
+            toggleTheme,
             navigate,
             handleGlobalSearch,
             openAuthModal,
