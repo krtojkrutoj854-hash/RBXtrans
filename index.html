@@ -59,7 +59,10 @@
         html.dark :is(.divide-slate-100, .divide-slate-200) > * { border-color:#3b4a61 !important; }
         html.dark :is(input, select, textarea) { background-color:#0f172a !important; color:#f1f5f9; }
         html.dark :is([style*="#262626"]) { color:#e5e5e5 !important; }
-        html.dark .fleet-badge[style*="#262626"] { border-color:#a3a3a3 !important; }
+        html.dark [style*="#262626"] { border-color:#a3a3a3 !important; }
+        html.dark :is(.bg-slate-50\/70, .bg-slate-50\/80, .bg-slate-100\/70) { background-color:#273449 !important; }
+        html.dark .bg-slate-200\/70 { background-color:#334155 !important; }
+        html.dark :is(.hover\:bg-slate-50\/70, .hover\:bg-slate-50\/80, .hover\:bg-slate-100\/70, .hover\:bg-slate-200\/70):hover { background-color:#334155 !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col">
