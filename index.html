@@ -2705,6 +2705,9 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             if (idx === -1) editors.push(uid);
             else editors.splice(idx, 1);
             await dbUpdate('cities', cityId, { editorUids: editors });
+            // роль нужна правилам Firebase для моделей и правок
+            const stillEditor = idx === -1 || state.cities.some(c => c.id !== cityId && (c.editorUids || []).includes(uid));
+            await dbUpdate('users', uid, { role: stillEditor ? 'editor' : 'user' });
             openEditorsModal(cityId);
             const nickname = state.users.find(u => u.uid === uid)?.nickname || '';
             showToast(idx === -1 ? `${nickname} ${t('toast_editor_added')}` : `${nickname} ${t('toast_editor_removed')}`);
@@ -3107,7 +3110,7 @@ function openCompanyModal(companyId = null, preParentId = null) {
     const parentCompany = parentIdVal ? (state.companies || []).find(c => c.id === parentIdVal) : null;
     const defaultCityId = existing?.cityId || parentCompany?.cityId || (state.cities[0]?.id || '');
 
-    const cityOptions = (state.cities || [])
+    const cityOptions = getEditableCities()
         .map(c => `<option value="${escapeHtml(c.id)}" ${defaultCityId === c.id ? 'selected' : ''}>${escapeHtml(c.title || c.name || c.id)}</option>`)
         .join('');
 
