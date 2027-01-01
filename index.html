@@ -2037,11 +2037,10 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
 
         async function ensureAdminExists() {
             if (window.db) return;
-            const adminExists = state.users.some(u => u.nickname === ADMIN_NICK || u.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+            const adminExists = state.users.some(u => u.nickname === ADMIN_NICK);
             if (!adminExists) {
                 await dbCreate('users', {
                     nickname: ADMIN_NICK,
-                    email: ADMIN_EMAIL,
                     uid: ADMIN_UID,
                     role: 'admin',
                     createdAt: new Date().toISOString()
@@ -2054,7 +2053,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             if (!u || u.isAnonymous) { state.currentUser = null; return; }
             const p = state.users.find(x => x.id === u.uid || x.uid === u.uid);
             const isOwner = u.uid === ADMIN_UID;
-            const nickname = p?.nickname || u.displayName || (isOwner ? ADMIN_NICK : (u.email || 'User').split('@')[0]);
+            const nickname = p?.nickname || u.displayName || (isOwner ? ADMIN_NICK : 'User');
             state.currentUser = { id: u.uid, uid: u.uid, email: u.email, nickname, role: isOwner ? 'admin' : (p?.role || 'user') };
         }
 
@@ -2182,14 +2181,18 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             if (!state.currentUser) return false;
             if (isAdmin()) return true;
             const city = state.cities.find(c => c.id === cityId);
-            if (!city || !Array.isArray(city.editors)) return false;
-            return city.editors.includes(state.currentUser.nickname);
+            if (!city || !Array.isArray(city.editorUids)) return false;
+            return city.editorUids.includes(state.currentUser.uid);
+        }
+
+        function getEditorNames(city) {
+            return (city.editorUids || []).map(id => state.users.find(u => u.uid === id)?.nickname).filter(Boolean);
         }
 
         function getEditableCities() {
             if (!state.currentUser) return [];
             if (isAdmin()) return [...state.cities];
-            return state.cities.filter(c => Array.isArray(c.editors) && c.editors.includes(state.currentUser.nickname));
+            return state.cities.filter(c => Array.isArray(c.editorUids) && c.editorUids.includes(state.currentUser.uid));
         }
 
         function canEditAnyCity() {
@@ -2387,16 +2390,19 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                 renderFooterStats();
                 return;
             }
-            const email = (fbUser.email || '').toLowerCase();
             const isAdminAccount = fbUser.uid === ADMIN_UID;
-            const profile = state.users.find(u => u.uid === fbUser.uid || (u.email && u.email.toLowerCase() === email));
-            const nickname = (preferredNick || profile?.nickname || fbUser.displayName || (isAdminAccount ? ADMIN_NICK : (email.split('@')[0] || 'User'))).trim();
+            let profile = state.users.find(u => u.id === fbUser.uid || u.uid === fbUser.uid);
+            const ref = getCompatCol('users');
+            if (ref) {
+                try { profile = (await ref.doc(fbUser.uid).get()).data() || profile; } catch (err) { console.warn(err); }
+            }
+            const nickname = (preferredNick || profile?.nickname || fbUser.displayName || (isAdminAccount ? ADMIN_NICK : 'User')).trim();
             const role = isAdminAccount ? 'admin' : (profile?.role || 'user');
             const colRef = getCompatCol('users');
             if (colRef) {
                 try {
                     await colRef.doc(fbUser.uid).set(
-                        { uid: fbUser.uid, email: fbUser.email, nickname, role, updatedAt: new Date().toISOString() },
+                        { uid: fbUser.uid, email: firebase.firestore.FieldValue.delete(), nickname, role, updatedAt: new Date().toISOString() },
                         { merge: true }
                     );
                 } catch {}
@@ -2526,7 +2532,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                 const cityPhotos = getApprovedPhotos().filter(p => p.cityId === city.id);
                 const randomPhoto = cityPhotos.length > 0 ? cityPhotos[Math.floor(Math.random() * cityPhotos.length)] : null;
                 const cityVehiclesCount = state.vehicles.filter(v => v.cityId === city.id).length;
-                const editors = Array.isArray(city.editors) ? city.editors : [];
+                const editors = getEditorNames(city);
                 const safeCityId = escapeJsArg(city.id);
 
                 return `
@@ -2633,7 +2639,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                 await dbUpdate('cities', cityId, { title, country, description });
                 showToast(t('toast_city_updated'));
             } else {
-                await dbCreate('cities', { title, country, description, editors: [], createdAt: new Date().toISOString() });
+                await dbCreate('cities', { title, country, description, editorUids: [], createdAt: new Date().toISOString() });
                 showToast(`${t('toast_city_created')}: ${title} (${country})`);
             }
             closeModal();
@@ -2661,8 +2667,8 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         function openEditorsModal(cityId) {
             const city = state.cities.find(c => c.id === cityId);
             if (!city) return;
-            const editors = Array.isArray(city.editors) ? city.editors : [];
-            const allUsers = state.users.filter(u => u.nickname !== ADMIN_NICK);
+            const editors = Array.isArray(city.editorUids) ? city.editorUids : [];
+            const allUsers = state.users.filter(u => u.uid && u.uid !== ADMIN_UID);
             const safeCityId = escapeJsArg(city.id);
 
             openModal(`${t('modal_editors_title')} ${city.title}`, `
@@ -2672,11 +2678,11 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                         ${allUsers.length === 0
                             ? `<div class="p-4 text-center text-xs text-slate-400 bg-slate-50 rounded-md">${escapeHtml(t('no_other_users'))}</div>`
                             : allUsers.map(u => {
-                                const isAssigned = editors.includes(u.nickname);
+                                const isAssigned = editors.includes(u.uid);
                                 return `
                                     <div class="flex items-center justify-between p-2.5 rounded-md border border-slate-200 bg-slate-50">
                                         <span class="text-sm font-semibold text-slate-800">${escapeHtml(u.nickname)}</span>
-                                        <button type="button" onclick="toggleCityEditor('${safeCityId}', '${escapeJsArg(u.nickname)}')" class="px-3 py-1 text-xs font-semibold rounded transition-colors ${isAssigned ? 'bg-rose-100 text-rose-700 hover:bg-rose-200' : 'bg-blue-700 text-white hover:bg-blue-800'}">
+                                        <button type="button" onclick="toggleCityEditor('${safeCityId}', '${escapeJsArg(u.uid)}')" class="px-3 py-1 text-xs font-semibold rounded transition-colors ${isAssigned ? 'bg-rose-100 text-rose-700 hover:bg-rose-200' : 'bg-blue-700 text-white hover:bg-blue-800'}">
                                             ${escapeHtml(isAssigned ? t('btn_remove_editor') : t('btn_assign'))}
                                         </button>
                                     </div>
@@ -2688,15 +2694,16 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             `);
         }
 
-        async function toggleCityEditor(cityId, nickname) {
+        async function toggleCityEditor(cityId, uid) {
             const city = state.cities.find(c => c.id === cityId);
             if (!city) return;
-            const editors = Array.isArray(city.editors) ? [...city.editors] : [];
-            const idx = editors.indexOf(nickname);
-            if (idx === -1) editors.push(nickname);
+            const editors = Array.isArray(city.editorUids) ? [...city.editorUids] : [];
+            const idx = editors.indexOf(uid);
+            if (idx === -1) editors.push(uid);
             else editors.splice(idx, 1);
-            await dbUpdate('cities', cityId, { editors });
+            await dbUpdate('cities', cityId, { editorUids: editors });
             openEditorsModal(cityId);
+            const nickname = state.users.find(u => u.uid === uid)?.nickname || '';
             showToast(idx === -1 ? `${nickname} ${t('toast_editor_added')}` : `${nickname} ${t('toast_editor_removed')}`);
         }
 
@@ -2712,7 +2719,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             const canEdit = isLocalEditorOfCity(city.id);
             const vehicles = state.vehicles.filter(v => v.cityId === city.id);
             const photos = getApprovedPhotos().filter(p => p.cityId === city.id);
-            const editors = Array.isArray(city.editors) ? city.editors : [];
+            const editors = getEditorNames(city);
             const safeCityId = escapeJsArg(city.id);
 
             document.getElementById('cityDetailContent').innerHTML = `
