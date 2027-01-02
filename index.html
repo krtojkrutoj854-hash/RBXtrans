@@ -333,6 +333,7 @@
 
         const I18N = {
             uk: {
+                btn_copy: 'Копіювати',
                 nav_rules: "Правила",
                 theme_toggle: "Змінити тему",
                 def_purpose: "Пасажирський",
@@ -658,6 +659,7 @@ div_modes_ph: 'bus, trolleybus, tram',
 div_subdesc_ph: 'Короткий опис підрозділу / автоколони...'
             },
             ru: {
+                btn_copy: 'Копировать',
                 nav_rules: "Правила",
                 theme_toggle: "Сменить тему",
                 def_purpose: "Пассажирский",
@@ -957,6 +959,7 @@ vd_history: 'История',
 vd_no_fleet: 'б/н'
             },
             en: {
+                btn_copy: 'Copy',
                 nav_rules: "Rules",
                 theme_toggle: "Toggle theme",
                 def_purpose: "Passenger",
@@ -1256,6 +1259,7 @@ div_modes_ph: 'bus, trolleybus, tram',
 div_subdesc_ph: 'Short description of division / column...'
             },
             pl: {
+                btn_copy: 'Kopiuj',
                 nav_rules: "Zasady",
                 theme_toggle: "Zmień motyw",
                 def_purpose: "Pasażerski",
@@ -1555,6 +1559,7 @@ div_modes_ph: 'bus, trolleybus, tram',
 div_subdesc_ph: 'Krótki opis jednostki / kolumny...'
             },
             de: {
+                btn_copy: 'Kopieren',
                 nav_rules: "Regeln",
                 theme_toggle: "Design wechseln",
                 def_purpose: "Personenverkehr",
@@ -2920,7 +2925,8 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                                         <td class="px-4 py-2.5 text-xs font-semibold" style="color:${st.text};">${escapeHtml(getStatusLabel(st))}</td>
                                         <td class="px-4 py-2.5 text-right whitespace-nowrap">
                                             ${canEdit ? `
-                                                <button type="button" onclick="openVehicleModal('${safeVid}')" class="p-1.5 text-slate-400 hover:text-blue-700" title="${escapeHtml(t('btn_edit'))}"><i class="fa-solid fa-pen text-xs"></i></button>
+                                                <button type="button" onclick="openVehicleModal(null, null, '${safeVid}')" title="${escapeHtml(t('btn_copy'))}" class="p-1.5 text-slate-400 hover:text-blue-700"><i class="fa-solid fa-copy"></i></button>
+                            <button type="button" onclick="openVehicleModal('${safeVid}')" class="p-1.5 text-slate-400 hover:text-blue-700" title="${escapeHtml(t('btn_edit'))}"><i class="fa-solid fa-pen text-xs"></i></button>
                                                 <button type="button" onclick="deleteVehicle('${safeVid}')" class="p-1.5 text-slate-400 hover:text-rose-600" title="${escapeHtml(t('btn_delete'))}"><i class="fa-solid fa-trash text-xs"></i></button>
                                             ` : `<span class="text-xs text-slate-300">—</span>`}
                                         </td>
@@ -2933,17 +2939,20 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             `;
         }
 
-        function openVehicleModal(vehicleId = null, preselectedCityId = null) {
-            const v = vehicleId ? state.vehicles.find(x => x.id === vehicleId) : null;
+        function openVehicleModal(vehicleId = null, preselectedCityId = null, copyFromId = null) {
+            const source = copyFromId ? state.vehicles.find(x => x.id === copyFromId) : null;
+            // копия: всё, кроме номеров, VIN и истории
+            const v = source ? { ...source, fleetNumber: '', plate: '', vin: '', factoryNumber: '', history: '' }
+                : (vehicleId ? state.vehicles.find(x => x.id === vehicleId) : null);
             const editableCities = getEditableCities();
             if (editableCities.length === 0) {
                 showToast(t('toast_create_city_first'), true);
                 return;
             }
-            const cityVal = v ? v.cityId : (preselectedCityId || editableCities[0].id);
-            const safeVidArg = v ? `'${escapeJsArg(v.id)}'` : 'null';
+            const cityVal = v && (!source || getEditableCities().some(c => c.id === v.cityId)) ? v.cityId : (preselectedCityId || editableCities[0].id);
+            const safeVidArg = v && !source ? `'${escapeJsArg(v.id)}'` : 'null';
 
-            openModal(v ? `${t('modal_edit_ps')}${v.fleetNumber}` : t('modal_add_ps'), `
+            openModal(v && !source ? `${t('modal_edit_ps')}${v.fleetNumber}` : t('modal_add_ps'), `
                 <form onsubmit="handleVehicleSubmit(event, ${safeVidArg})" class="space-y-3.5">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
@@ -3542,6 +3551,7 @@ function renderCompanyDetailView() {
                             <i class="fa-solid fa-camera"></i> ${escapeHtml(t('btn_upload_photo'))}
                         </button>
                         ${canEdit ? `
+                            <button type="button" onclick="openVehicleModal(null, null, '${safeVid}')" title="${escapeHtml(t('btn_copy'))}" class="px-4 py-2 text-xs font-bold rounded-md border border-slate-300 text-slate-700 flex items-center gap-2"><i class="fa-solid fa-copy"></i> ${escapeHtml(t('btn_copy'))}</button>
                             <button type="button" onclick="openVehicleModal('${safeVid}')" class="px-4 py-2 text-xs font-bold rounded-md bg-blue-700 hover:bg-blue-800 text-white shadow-xs flex items-center gap-2 transition-colors">
                                 <i class="fa-solid fa-pen"></i> ${escapeHtml(t('btn_edit'))}
                             </button>
