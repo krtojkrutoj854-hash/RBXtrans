@@ -4181,7 +4181,10 @@ function renderCompanyDetailView() {
                         ${previewPhoto ? `<img src="${escapeHtml(previewPhoto.url)}" class="w-full md:w-64 h-40 object-cover rounded-lg border border-slate-200 shrink-0">` : ''}
                         <div class="flex-1 space-y-2">
                             ${parentModel ? `<div class="text-xs text-slate-500"><button type="button" onclick="navigate('modelDetail', '${escapeJsArg(parentModel.id)}')" class="text-blue-700 hover:underline font-semibold">${escapeHtml(parentModel.name)}</button></div>` : ''}
-                            <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(m.name)}</h1>
+                            <div class="flex items-center justify-between gap-3">
+                                <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(m.name)}</h1>
+                                ${isAdmin() ? `<button type="button" onclick="openEditModelModal('${escapeJsArg(m.id)}')" class="shrink-0 px-3 py-1.5 text-xs font-bold rounded-md border border-slate-300 text-slate-700"><i class="fa-solid fa-pen mr-1"></i>${escapeHtml(t('btn_edit'))}</button>` : ''}
+                            </div>
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100 text-xs">
                                 <div><div class="text-slate-400 text-[11px]">${escapeHtml(t('md_brand'))}</div><div class="font-bold">${escapeHtml((m.name || '').split(' ')[0] || '—')}</div></div>
                                 <div><div class="text-slate-400 text-[11px]">${escapeHtml(t('lbl_v_manufacturer'))}</div><div class="font-bold">${escapeHtml(m.manufacturer || '—')}</div></div>
@@ -4199,6 +4202,62 @@ function renderCompanyDetailView() {
                 </div>
                 ${tabBody}
             `;
+        }
+
+        function openEditModelModal(id) {
+            const m = state.models.find(x => x.id === id);
+            if (!m || !isAdmin()) return;
+            const e = escapeHtml, cls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-md';
+            const banned = [id, ...modelDescendants(id).map(x => x.id)];
+            const parents = state.models.filter(x => !banned.includes(x.id)).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+            const makers = [...new Set([m.manufacturer, ...state.manufacturers.map(x => x.name)].filter(Boolean))];
+            const option = (value, label, current) => `<option value="${e(value)}" ${value === current ? 'selected' : ''}>${e(label)}</option>`;
+            openModal(t('btn_edit'), `
+                <form onsubmit="handleEditModel(event, '${escapeJsArg(id)}')" class="space-y-3 text-xs font-semibold text-slate-600">
+                    <label class="block">${e(t('label_model_name'))}<input id="editModelName" required value="${e(m.name)}" class="${cls}"></label>
+                    <label class="block">${e(t('lbl_v_manufacturer'))}<select id="editModelMfr" class="${cls}"><option value="">—</option>${makers.map(n => option(n, n, m.manufacturer)).join('')}</select></label>
+                    <label class="block">${e(t('label_parent_model'))}<select id="editModelParent" class="${cls}"><option value="">${e(t('opt_no_parent_model'))}</option>${parents.map(x => option(x.id, x.name, m.parentId)).join('')}</select></label>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-md border border-slate-300">${e(t('btn_cancel'))}</button>
+                        <button type="submit" class="px-4 py-2 rounded-md bg-blue-700 text-white font-bold">${e(t('btn_save'))}</button>
+                    </div>
+                </form>`, 'max-w-sm');
+        }
+
+        async function handleEditModel(ev, id) {
+            ev.preventDefault();
+            const m = state.models.find(x => x.id === id);
+            if (!m || !isAdmin()) return;
+            const name = document.getElementById('editModelName').value.trim();
+            const manufacturer = document.getElementById('editModelMfr').value;
+            const parentId = document.getElementById('editModelParent').value || null;
+            if (!name) return;
+            if (state.models.some(x => x.id !== id && (x.name || '').toLowerCase() === name.toLowerCase())) return showToast(t('toast_model_exists'), true);
+
+            // ТЗ посилаються на модель за назвою, а виробник записаний і в них
+            const changes = state.vehicles.filter(v => v.model === m.name).map(v => {
+                const patch = {};
+                if (name !== m.name) patch.model = name;
+                if (manufacturer !== (m.manufacturer || '') && (!v.manufacturer || v.manufacturer === m.manufacturer)) patch.manufacturer = manufacturer;
+                return { id: v.id, patch };
+            }).filter(x => Object.keys(x.patch).length);
+            const writes = [{ ref: getCompatCol('models').doc(id), patch: { name, manufacturer, parentId } },
+                ...changes.map(x => ({ ref: getCompatCol('vehicles').doc(x.id), patch: x.patch }))];
+            const button = ev.submitter;
+            button.disabled = true;
+            try {
+                for (let i = 0; i < writes.length; i += 400) {
+                    const batch = window.db.batch();
+                    writes.slice(i, i + 400).forEach(w => batch.update(w.ref, w.patch));
+                    await batch.commit();
+                }
+                closeModal();
+                showToast('✓');
+            } catch (err) {
+                console.warn(err);
+                showToast(t('err_db'), true);
+                button.disabled = false;
+            }
         }
 
         async function deleteModel(id) {
@@ -5060,6 +5119,8 @@ function renderCompanyDetailView() {
             toggleLike,
             editRoute,
             openCountryModal,
+            openEditModelModal,
+            handleEditModel,
             handleCountrySubmit,
             openCountryEditors,
             addCountry,
