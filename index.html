@@ -2193,8 +2193,52 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             if (!state.currentUser) return false;
             if (isAdmin()) return true;
             const city = state.cities.find(c => c.id === cityId);
-            if (!city || !Array.isArray(city.editorUids)) return false;
-            return city.editorUids.includes(state.currentUser.uid);
+            if (!city) return false;
+            return (city.editorUids || []).includes(state.currentUser.uid) || myCountries().some(c => c.id === city.countryId);
+        }
+
+        const myCountries = () => state.countries.filter(c => (c.editorUids || []).includes(state.currentUser?.uid));
+        const mayAddCity = () => isAdmin() || myCountries().length > 0;
+        const CE = {
+            uk: ['Редактори країн', 'Країна', 'Нова країна', 'Додати', 'Область / регіон', 'Ви можете додавати міста лише у своїх країнах'],
+            ru: ['Редакторы стран', 'Страна', 'Новая страна', 'Добавить', 'Область / регион', 'Вы можете добавлять города только в своих странах'],
+            en: ['Country editors', 'Country', 'New country', 'Add', 'Region', 'You can add cities only in your countries'],
+            pl: ['Redaktorzy krajów', 'Kraj', 'Nowy kraj', 'Dodaj', 'Województwo / region', 'Możesz dodawać miasta tylko w swoich krajach'],
+            de: ['Länder-Redakteure', 'Land', 'Neues Land', 'Hinzufügen', 'Region', 'Sie können nur in Ihren Ländern Städte anlegen']
+        };
+        function openCountryEditors(countryId) {
+            if (!isAdmin()) return;
+            const L = CE[currentLang], e = escapeHtml, cls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-md';
+            const country = state.countries.find(c => c.id === countryId) || state.countries[0];
+            openModal(L[0], `<div class="space-y-3 text-sm text-slate-700">
+                <label class="block">${e(L[1])}<select class="${cls}" onchange="openCountryEditors(this.value)">${state.countries.map(c => `<option value="${e(c.id)}" ${c.id === country?.id ? 'selected' : ''}>${e(c.name)}</option>`).join('')}</select></label>
+                <div class="flex gap-2"><input id="newCountryName" placeholder="${e(L[2])}" class="${cls}"><button type="button" onclick="addCountry()" class="px-3 rounded-md bg-blue-700 text-white text-xs font-bold">${e(L[3])}</button></div>
+                <div class="max-h-60 overflow-y-auto space-y-1">${country ? state.users.filter(u => u.uid && u.uid !== ADMIN_UID).map(u => `<label class="flex items-center gap-2"><input type="checkbox" ${(country.editorUids || []).includes(u.uid) ? 'checked' : ''} onchange="toggleCountryEditor('${escapeJsArg(country.id)}', '${escapeJsArg(u.uid)}')">${e(u.nickname)}</label>`).join('') : ''}</div>
+            </div>`, 'max-w-sm');
+        }
+        async function addCountry() {
+            const name = document.getElementById('newCountryName').value.trim();
+            if (!name || state.countries.some(c => (c.name || '').toLowerCase() === name.toLowerCase())) return;
+            try {
+                const ref = await getCompatCol('countries').add({ name, editorUids: [], createdAt: new Date().toISOString() });
+                setTimeout(() => openCountryEditors(ref.id), 300);
+            } catch (err) { showToast(t('err_db'), true); }
+        }
+        async function toggleCountryEditor(countryId, uid) {
+            const country = state.countries.find(c => c.id === countryId);
+            const list = country.editorUids || [];
+            const adding = !list.includes(uid);
+            const editorUids = adding ? [...list, uid] : list.filter(x => x !== uid);
+            try {
+                await dbUpdate('countries', countryId, { editorUids });
+                // города, созданные раньше, ещё не связаны со страной по id
+                for (const city of state.cities.filter(c => c.countryId !== countryId && (c.country || '').trim().toLowerCase() === country.name.trim().toLowerCase())) {
+                    await dbUpdate('cities', city.id, { countryId, country: country.name });
+                }
+                const still = adding || state.cities.some(c => (c.editorUids || []).includes(uid))
+                    || state.countries.some(c => c.id !== countryId && (c.editorUids || []).includes(uid));
+                await dbUpdate('users', uid, { role: still ? 'editor' : 'user' });
+            } catch (err) { console.warn(err); }
         }
 
         function getEditorNames(city) {
@@ -2204,7 +2248,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         function getEditableCities() {
             if (!state.currentUser) return [];
             if (isAdmin()) return [...state.cities];
-            return state.cities.filter(c => Array.isArray(c.editorUids) && c.editorUids.includes(state.currentUser.uid));
+            return state.cities.filter(c => isLocalEditorOfCity(c.id));
         }
 
         function canEditAnyCity() {
@@ -2510,8 +2554,9 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             countrySel.value = allCountries.includes(prevCountry) ? prevCountry : '';
 
            const actions = document.getElementById('citiesHeaderActions');
-            actions.innerHTML = isAdmin()
-                ? `<div class="flex items-center gap-2">
+            actions.innerHTML = mayAddCity()
+                ? `<div class="flex flex-wrap items-center gap-2">
+                       ${isAdmin() ? `<button type="button" onclick="openCountryEditors()" class="px-3.5 py-2 text-xs font-bold rounded-md border border-slate-300 text-slate-700"><i class="fa-solid fa-user-shield mr-1"></i>${escapeHtml(CE[currentLang][0])}</button>` : ''}
                        <button type="button" onclick="openCityModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-blue-700 hover:bg-blue-800 text-white transition-colors flex items-center gap-1.5">
                            <i class="fa-solid fa-plus"></i> ${escapeHtml(t('btn_add_city'))}
                        </button>
@@ -2528,7 +2573,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                 .filter(c => {
                     if (fCountry && (c.country || '').trim() !== fCountry) return false;
                     if (q) {
-                        const hay = `${c.title} ${c.country || ''} ${c.description || ''}`.toLowerCase();
+                        const hay = `${c.title} ${c.region || ''} ${c.country || ''} ${c.description || ''}`.toLowerCase();
                         if (!hay.includes(q)) return false;
                     }
                     return true;
@@ -2564,7 +2609,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                                         <button type="button" onclick="navigate('cityDetail', '${safeCityId}')" class="text-left group">
                                             <h2 class="text-lg font-bold text-blue-700 group-hover:underline">${escapeHtml(city.title)}</h2>
                                         </button>
-                                        ${city.country ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200"><i class="fa-solid fa-globe text-[10px] text-slate-400"></i>${escapeHtml(city.country)}</span>` : ''}
+                                        ${city.country ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200"><i class="fa-solid fa-globe text-[10px] text-slate-400"></i>${escapeHtml(city.country)}${city.region ? ', ' + escapeHtml(city.region) : ''}</span>` : ''}
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0 text-xs text-slate-500">
                                         <span class="px-2 py-0.5 rounded bg-slate-100 font-medium">${cityVehiclesCount} ${escapeHtml(t('word_ps'))}</span>
@@ -2582,11 +2627,11 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                                         : `<span class="text-slate-400 italic">${escapeHtml(t('not_assigned'))}</span>`
                                     }
                                 </div>
-                                ${isAdmin() ? `
+                                ${isAdmin() || myCountries().some(c => c.id === city.countryId) ? `
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="openEditorsModal('${safeCityId}')" class="px-2.5 py-1 text-xs font-semibold rounded border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors">
+                                        ${isAdmin() ? `<button type="button" onclick="openEditorsModal('${safeCityId}')" class="px-2.5 py-1 text-xs font-semibold rounded border border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors">
                                             <i class="fa-solid fa-user-plus mr-1"></i>${escapeHtml(t('btn_editors'))}
-                                        </button>
+                                        </button>` : ''}
                                         <button type="button" onclick="openCityModal('${safeCityId}')" class="px-2 py-1 text-xs rounded border border-slate-200 text-slate-600 hover:bg-slate-100" title="${escapeHtml(t('btn_edit'))}">
                                             <i class="fa-solid fa-pen"></i>
                                         </button>
@@ -2614,7 +2659,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
 
         function openCityModal(cityId = null) {
             const city = cityId ? state.cities.find(c => c.id === cityId) : null;
-            const countryList = getAllCountryNames();
+            const countryList = isAdmin() ? getAllCountryNames() : myCountries().map(c => c.name);
             const safeIdArg = city ? `'${escapeJsArg(city.id)}'` : 'null';
 
             openModal(city ? t('modal_edit_city') : t('modal_new_city'), `
@@ -2632,6 +2677,8 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                         <p class="text-[11px] text-slate-400 mt-1">${escapeHtml(t('hint_country'))}</p>
                     </div>
                     <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(CE[currentLang][4])}</label>
+                        <input id="cityRegionInput" maxlength="80" value="${escapeHtml(city?.region || '')}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md mb-3">
                         <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_city_desc'))}</label>
                         <textarea id="cityDescInput" rows="4" placeholder="${escapeHtml(t('ph_city_desc'))}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none resize-none">${city ? escapeHtml(city.description || '') : ''}</textarea>
                     </div>
@@ -2650,16 +2697,17 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             const description = document.getElementById('cityDescInput').value.trim();
             if (!title || !country) return;
 
-            const countryExists = state.countries.some(c => (c.name || '').toLowerCase() === country.toLowerCase());
-            if (!countryExists) {
-                await dbCreate('countries', { name: country, createdAt: new Date().toISOString() });
-            }
+            const region = document.getElementById('cityRegionInput').value.trim();
+            const found = state.countries.find(c => (c.name || '').toLowerCase() === country.toLowerCase());
+            if (!isAdmin() && !myCountries().some(c => c.id === found?.id)) return showToast(CE[currentLang][5], true);
+            const countryId = found ? found.id : (await getCompatCol('countries').add({ name: country, editorUids: [], createdAt: new Date().toISOString() })).id;
+            const link = { countryId, region, country: found?.name || country };
 
             if (cityId) {
-                await dbUpdate('cities', cityId, { title, country, description });
+                await dbUpdate('cities', cityId, { title, description, ...link });
                 showToast(t('toast_city_updated'));
             } else {
-                await dbCreate('cities', { title, country, description, editorUids: [], createdAt: new Date().toISOString() });
+                await dbCreate('cities', { title, description, ...link, editorUids: [], createdAt: new Date().toISOString() });
                 showToast(`${t('toast_city_created')}: ${title} (${country})`);
             }
             closeModal();
@@ -2723,7 +2771,8 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             else editors.splice(idx, 1);
             await dbUpdate('cities', cityId, { editorUids: editors });
             // роль нужна правилам Firebase для моделей и правок
-            const stillEditor = idx === -1 || state.cities.some(c => c.id !== cityId && (c.editorUids || []).includes(uid));
+            const stillEditor = idx === -1 || state.cities.some(c => c.id !== cityId && (c.editorUids || []).includes(uid))
+                || state.countries.some(c => (c.editorUids || []).includes(uid));
             await dbUpdate('users', uid, { role: stillEditor ? 'editor' : 'user' });
             openEditorsModal(cityId);
             const nickname = state.users.find(u => u.uid === uid)?.nickname || '';
@@ -2754,7 +2803,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                     <div class="space-y-2">
                         <div class="flex flex-wrap items-center gap-2.5">
                             <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(city.title)}</h1>
-                            ${city.country ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded bg-slate-100 text-slate-700 border border-slate-200"><i class="fa-solid fa-globe text-[11px] text-slate-400"></i>${escapeHtml(city.country)}</span>` : ''}
+                            ${city.country ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded bg-slate-100 text-slate-700 border border-slate-200"><i class="fa-solid fa-globe text-[11px] text-slate-400"></i>${escapeHtml(city.country)}${city.region ? ', ' + escapeHtml(city.region) : ''}</span>` : ''}
                         </div>
                         <p class="text-sm text-slate-600">${escapeHtml(city.description || t('desc_missing'))}</p>
                         <div class="pt-1 text-xs flex flex-wrap items-center gap-1.5">
@@ -3340,7 +3389,7 @@ function renderCompanyDetailView() {
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="space-y-2">
                             <div class="flex items-center gap-2 text-xs text-slate-600">
-                                <span class="font-bold text-slate-900">${city && city.country ? `${escapeHtml(city.country)} / ` : ''}${city ? escapeHtml(city.title) : '—'}</span>
+                                <span class="font-bold text-slate-900">${city && city.country ? `${escapeHtml(city.country)}${city.region ? ', ' + escapeHtml(city.region) : ''} / ` : ''}${city ? escapeHtml(city.title) : '—'}</span>
                             </div>
                             <div class="flex flex-wrap items-center gap-2.5">
                                 <span class="inline-flex items-center px-3.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50/70 text-sm font-bold text-slate-800 shadow-xs">
@@ -3547,7 +3596,7 @@ function renderCompanyDetailView() {
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <div class="space-y-3">
                             <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                                ${city ? `<button type="button" onclick="navigate('cityDetail', '${safeCityId}')" class="font-bold text-slate-900 hover:underline">${city.country ? `${escapeHtml(city.country)} / ` : ''}${escapeHtml(city.title)}</button>` : '<span class="font-bold text-slate-900">—</span>'}
+                                ${city ? `<button type="button" onclick="navigate('cityDetail', '${safeCityId}')" class="font-bold text-slate-900 hover:underline">${city.country ? `${escapeHtml(city.country)}${city.region ? ', ' + escapeHtml(city.region) : ''} / ` : ''}${escapeHtml(city.title)}</button>` : '<span class="font-bold text-slate-900">—</span>'}
                             </div>
                             <div class="flex flex-wrap items-center gap-3">
                                 <div class="flex flex-wrap items-center gap-2">
@@ -4598,7 +4647,7 @@ function renderCompanyDetailView() {
                     </div>
                 </div>
                 <div class="bg-white border border-slate-200 rounded-lg p-4 flex flex-wrap items-center justify-center gap-4">
-                    <div class="text-xs text-slate-500"><b class="text-slate-800">${e(city?.title || '')}</b> | ${e(city?.country || '')}<br>${e(v?.depot || '')}</div>
+                    <div class="text-xs text-slate-500"><b class="text-slate-800">${e(city?.title || '')}</b> | ${city?.region ? e(city.region) + ' | ' : ''}${e(city?.country || '')}<br>${e(v?.depot || '')}</div>
                     ${v ? `<button type="button" onclick="navigate('vehicleDetail','${escapeJsArg(v.id)}')" class="px-4 py-2 rounded-lg border-2 border-slate-300 text-2xl font-bold font-mono text-slate-800">${e(v.plate || v.fleetNumber)}</button>
                     <div class="text-sm text-slate-800"><b>${e(v.model || '')}</b><br><span class="text-slate-500">${e(v.builtDate || '')}</span></div>` : ''}
                     ${routeNo ? `<div class="flex items-center gap-3 px-3 py-2 rounded-lg border border-slate-300 bg-slate-100"><b class="text-lg text-slate-800"><i class="fa-solid ${ROUTE_ICONS[rt?.type] || 'fa-route'} mr-2"></i>${e(routeNo)}</b><span class="text-xs text-slate-600">${e(routeTitle || '')}</span></div>` : ''}
@@ -4669,7 +4718,7 @@ function renderCompanyDetailView() {
                             <div class="space-y-1.5">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-bold text-slate-900">${city ? escapeHtml(city.title) : '—'}</span>
-                                    ${city && city.country ? `<span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200">${escapeHtml(city.country)}</span>` : ''}
+                                    ${city && city.country ? `<span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200">${escapeHtml(city.country)}${city.region ? ', ' + escapeHtml(city.region) : ''}</span>` : ''}
                                     ${veh ? renderFleetBadge(veh.fleetNumber, veh.status) : ''}
                                 </div>
                                 <div class="text-xs text-slate-600"><strong>${escapeHtml(t('lb_place'))}</strong> ${escapeHtml(p.location || '—')}</div>
@@ -4906,6 +4955,9 @@ function renderCompanyDetailView() {
             toggleTheme,
             toggleLike,
             editRoute,
+            openCountryEditors,
+            addCountry,
+            toggleCountryEditor,
             setVehicleSort,
             setFleet,
             openPlace,
