@@ -275,6 +275,7 @@
             <h1 class="text-xl font-bold text-slate-900" data-i18n="nav_rules">Правила</h1>
             <ol id="rulesList" class="max-w-2xl list-decimal pl-10 pr-5 py-4 space-y-2 text-sm text-slate-700 bg-white border border-slate-200 rounded-lg"></ol>
         </section>
+        <section id="view-photo" class="view-section hidden space-y-4 fade-in"></section>
     </main>
 
     <!-- ======================= ПІДВАЛ ======================= -->
@@ -2307,6 +2308,11 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         }
 
         function renderAll() {
+            if (linkedPhoto && state.photos.some(x => x.id === linkedPhoto)) {
+                const id = linkedPhoto;
+                linkedPhoto = null;
+                return openPhotoLightbox(id);
+            }
             renderAuthHeader();
             renderModerationNavBadge();
             renderFooterStats();
@@ -2321,6 +2327,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             else if (state.currentView === 'statuses') renderStatusesView();
             else if (state.currentView === 'moderation') renderModerationView();
             else if (state.currentView === 'rules') renderRulesView();
+            else if (state.currentView === 'photo') renderPhotoView();
         }
 
         function renderModerationNavBadge() {
@@ -4230,54 +4237,131 @@ function renderCompanyDetailView() {
             showToast(autoApprove ? t('toast_photo_added') : t('toast_photo_pending'));
         }
 
-        function openPhotoLightbox(photoId) {
-            const p = state.photos.find(x => x.id === photoId);
-            if (!p) return;
-            const pool = isApprovedPhoto(p) ? getApprovedPhotos() : [p];
-            const idx = pool.findIndex(x => x.id === photoId);
-            const city = state.cities.find(c => c.id === p.cityId);
-            const veh = p.vehicleId ? state.vehicles.find(v => v.id === p.vehicleId) : null;
-            const canDelete = isAdmin() || isLocalEditorOfCity(p.cityId) || (state.currentUser && p.author === state.currentUser.nickname && p.moderationStatus !== 'approved');
-            const hasPrev = pool.length > 1;
-            const prevId = hasPrev ? pool[(idx - 1 + pool.length) % pool.length].id : null;
-            const nextId = hasPrev ? pool[(idx + 1) % pool.length].id : null;
+        const PH = {
+            uk: ['Коментарі','Ваш коментар','Введіть текст','Надіслати','Опубліковано','Додати в обране','В обраному','Поділитися фотографією','Вказати на неточність','Посилання скопійовано','Увійдіть, щоб коментувати та ставити лайки'],
+            ru: ['Комментарии','Ваш комментарий','Введите текст','Отправить','Опубликовано','Добавить в избранное','В избранном','Поделиться фотографией','Указать на неточность','Ссылка скопирована','Войдите, чтобы комментировать и ставить лайки'],
+            en: ['Comments','Your comment','Type here','Send','Published','Add to favorites','In favorites','Share photo','Report an inaccuracy','Link copied','Sign in to comment and like'],
+            pl: ['Komentarze','Twój komentarz','Wpisz tekst','Wyślij','Opublikowano','Dodaj do ulubionych','W ulubionych','Udostępnij zdjęcie','Zgłoś nieścisłość','Link skopiowany','Zaloguj się, aby komentować i lajkować'],
+            de: ['Kommentare','Ihr Kommentar','Text eingeben','Senden','Veröffentlicht','Zu Favoriten','In Favoriten','Foto teilen','Ungenauigkeit melden','Link kopiert','Zum Kommentieren und Liken anmelden']
+        };
+        const social = { id: null, comments: [], likes: [], stop: [] };
+        let linkedPhoto = location.hash.startsWith('#photo-') ? location.hash.slice(7) : null;
 
-            openModal(`${city ? city.title : t('word_photo')}${veh ? ` • №${veh.fleetNumber}` : ''}`, `
-                <div class="space-y-4">
-                    <div class="bg-slate-900 rounded-md overflow-hidden flex items-center justify-center max-h-[60vh] relative">
-                        <img src="${escapeHtml(p.url)}" alt="${escapeHtml(t('word_photo'))}" class="max-h-[60vh] w-auto object-contain">
+        function openPhotoLightbox(photoId) {
+            closeModal();
+            state.activePhotoId = photoId;
+            history.replaceState(null, '', '#photo-' + photoId);
+            navigate('photo');
+        }
+
+        function watchPhoto(id) {
+            if (social.id === id) return;
+            social.stop.forEach(f => f());
+            Object.assign(social, { id, comments: [], likes: [], stop: [] });
+            for (const name of ['comments', 'likes']) {
+                const col = getCompatCol(name);
+                if (!col) continue;
+                social.stop.push(col.where('photoId', '==', id).onSnapshot(snap => {
+                    social[name] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    if (state.currentView === 'photo') renderPhotoView();
+                }, err => console.warn(err)));
+            }
+        }
+
+        function getFavorites() {
+            try { return JSON.parse(localStorage.getItem('rbxtrans_favs')) || []; } catch (e) { return []; }
+        }
+        function toggleFavorite() {
+            const f = getFavorites(), i = f.indexOf(social.id);
+            i < 0 ? f.push(social.id) : f.splice(i, 1);
+            try { localStorage.setItem('rbxtrans_favs', JSON.stringify(f)); } catch (e) {}
+            renderPhotoView();
+        }
+        async function toggleLike() {
+            const u = state.currentUser;
+            if (!u) return openAuthModal('login');
+            const ref = getCompatCol('likes')?.doc(social.id + '_' + u.uid);
+            if (!ref) return;
+            try {
+                if (social.likes.some(l => l.uid === u.uid)) await ref.delete();
+                else await ref.set({ photoId: social.id, uid: u.uid });
+            } catch (e) { showToast(t('err_db'), true); }
+        }
+        async function sendComment() {
+            const u = state.currentUser, box = document.getElementById('commentText');
+            if (!u) return openAuthModal('login');
+            const text = box.value.trim(), col = getCompatCol('comments');
+            if (!text || !col) return;
+            box.value = '';
+            try {
+                await col.add({ photoId: social.id, uid: u.uid, author: u.nickname, text, createdAt: new Date().toISOString() });
+            } catch (e) { box.value = text; showToast(t('err_db'), true); }
+        }
+        async function deleteComment(id) {
+            try { await getCompatCol('comments').doc(id).delete(); } catch (e) { showToast(t('err_db'), true); }
+        }
+        async function sharePhoto() {
+            try {
+                await navigator.clipboard.writeText(location.href);
+                showToast(PH[currentLang][9]);
+            } catch (e) { showToast(location.href); }
+        }
+
+        function renderPhotoView() {
+            const box = document.getElementById('view-photo');
+            const p = state.photos.find(x => x.id === state.activePhotoId);
+            const u = state.currentUser;
+            const mayEdit = p && (isAdmin() || isLocalEditorOfCity(p.cityId));
+            const own = p && u && p.author === u.nickname;
+            if (!p || !(isApprovedPhoto(p) || mayEdit || own)) { box.innerHTML = `<p class="p-8 text-center text-slate-500">${escapeHtml(t('word_photo'))}: —</p>`; return; }
+            watchPhoto(p.id);
+            const L = PH[currentLang], e = escapeHtml;
+            const city = state.cities.find(c => c.id === p.cityId);
+            const v = state.vehicles.find(x => x.id === p.vehicleId);
+            const draft = document.getElementById('commentText')?.value || '';
+            const typing = document.activeElement?.id === 'commentText';
+            const liked = social.likes.some(l => l.uid === u?.uid);
+            const fav = getFavorites().includes(p.id);
+            const action = (icon, label, fn) => `<button type="button" onclick="${fn}" class="flex items-center gap-3 text-sm text-slate-700 text-left"><span class="w-10 h-10 shrink-0 rounded-lg border border-slate-300 bg-white flex items-center justify-center"><i class="${icon}"></i></span>${e(label)}</button>`;
+            box.innerHTML = `
+                <div class="bg-slate-900 rounded-lg overflow-hidden">
+                    <img src="${e(p.url)}" alt="${e(p.location || t('word_photo'))}" class="w-full max-h-[75vh] object-contain">
+                    <div class="p-4 flex flex-wrap items-center justify-between gap-3 text-sm text-white">
+                        <span><i class="fa-regular fa-user mr-2"></i><b>${e(p.author || '—')}</b> · ${e(p.date || '')}</span>
+                        <button type="button" onclick="toggleLike()" class="px-4 py-2 rounded-lg border border-slate-600 ${liked ? 'text-rose-400' : ''}"><i class="fa-${liked ? 'solid' : 'regular'} fa-heart mr-2"></i>${social.likes.length}</button>
+                        <span><i class="fa-solid fa-location-dot mr-2"></i><b>${e(city?.title || '')}</b>${p.location ? ', ' + e(p.location) : ''}</span>
                     </div>
-                    ${hasPrev ? `
-                        <div class="flex items-center justify-between gap-2">
-                            <button type="button" onclick="openPhotoLightbox('${escapeJsArg(prevId)}')" class="px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700">
-                                <i class="fa-solid fa-chevron-left mr-1"></i>${escapeHtml(t('lb_prev'))}
-                            </button>
-                            <span class="text-xs text-slate-400">${idx + 1} / ${pool.length}</span>
-                            <button type="button" onclick="openPhotoLightbox('${escapeJsArg(nextId)}')" class="px-3 py-1.5 text-xs font-semibold rounded border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700">
-                                ${escapeHtml(t('lb_next'))}<i class="fa-solid fa-chevron-right ml-1"></i>
-                            </button>
-                        </div>
-                    ` : ''}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-600">
-                        <div><strong>${escapeHtml(t('lb_place'))}</strong> ${escapeHtml(p.location || '—')}</div>
-                        <div><strong>${escapeHtml(t('lb_date'))}</strong> ${escapeHtml(p.date || '—')}</div>
-                        <div><strong>${escapeHtml(t('lb_author'))}</strong> ${escapeHtml(p.author || '—')}</div>
-                        <div><strong>${escapeHtml(t('lb_ps'))}</strong> ${veh ? `${escapeHtml(veh.model)} ${renderFleetBadge(veh.fleetNumber, veh.status)}` : '—'}</div>
-                    </div>
-                    ${canDelete ? `
-                        <div class="flex justify-end pt-2 border-t border-slate-100">
-                            <button type="button" onclick="deletePhoto('${escapeJsArg(p.id)}')" class="px-3 py-1.5 text-xs font-semibold rounded bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100">
-                                <i class="fa-solid fa-trash mr-1"></i>${escapeHtml(t('btn_delete_photo'))}
-                            </button>
-                        </div>
-                    ` : ''}
                 </div>
-            `, 'max-w-3xl');
+                <div class="bg-white border border-slate-200 rounded-lg p-4 flex flex-wrap items-center justify-center gap-4">
+                    <div class="text-xs text-slate-500"><b class="text-slate-800">${e(city?.title || '')}</b> | ${e(city?.country || '')}<br>${e(v?.depot || '')}</div>
+                    ${v ? `<button type="button" onclick="navigate('vehicleDetail','${escapeJsArg(v.id)}')" class="px-4 py-2 rounded-lg border-2 border-slate-300 text-2xl font-bold font-mono text-slate-800">${e(v.plate || v.fleetNumber)}</button>
+                    <div class="text-sm text-slate-800"><b>${e(v.model || '')}</b><br><span class="text-slate-500">${e(v.builtDate || '')}</span></div>` : ''}
+                </div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="space-y-3">
+                        <p class="text-sm text-slate-600">${e(L[4])}: <b>${e((p.createdAt || p.date || '').slice(0, 10))}</b></p>
+                        ${action((fav ? 'fa-solid' : 'fa-regular') + ' fa-bookmark', L[fav ? 6 : 5], 'toggleFavorite()')}
+                        ${action('fa-solid fa-share', L[7], 'sharePhoto()')}
+                        ${v ? action('fa-solid fa-circle-exclamation', L[8], `openCorrectionModal('${escapeJsArg(v.id)}')`) : ''}
+                        ${mayEdit || (own && !isApprovedPhoto(p)) ? action('fa-solid fa-trash', t('btn_delete_photo'), `deletePhoto('${escapeJsArg(p.id)}')`) : ''}
+                    </div>
+                    <div class="md:col-span-2 space-y-3">
+                        <h2 class="text-xl font-bold text-slate-900">${e(L[0])} <span class="px-2 rounded border border-slate-300">${social.comments.length}</span></h2>
+                        ${[...social.comments].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(c => `<div class="bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-700 break-words"><b>${e(c.author)}</b> <span class="text-xs text-slate-400">${e(c.createdAt.slice(0, 10))}</span>${u && (u.uid === c.uid || u.role === 'admin') ? `<button type="button" onclick="deleteComment('${escapeJsArg(c.id)}')" class="float-right text-rose-600"><i class="fa-solid fa-trash"></i></button>` : ''}<p class="whitespace-pre-wrap">${e(c.text)}</p></div>`).join('')}
+                        ${u ? `<label class="block font-semibold text-slate-700">${e(L[1])}</label>
+                        <textarea id="commentText" maxlength="1000" rows="4" placeholder="${e(L[2])}" class="w-full p-3 text-sm rounded-lg border border-slate-300"></textarea>
+                        <button type="button" onclick="sendComment()" class="px-5 py-2 text-sm font-bold rounded-md bg-blue-700 text-white">${e(L[3])}</button>` : `<button type="button" onclick="openAuthModal('login')" class="text-sm text-blue-700 underline">${e(L[10])}</button>`}
+                    </div>
+                </div>`;
+            const area = document.getElementById('commentText');
+            if (area) { area.value = draft; if (typing) area.focus(); }
         }
 
         async function deletePhoto(photoId) {
             await dbDelete('photos', photoId);
             closeModal();
+            history.replaceState(null, '', location.pathname);
+            navigate('cities');
             showToast(t('toast_photo_deleted'));
         }
 
@@ -4537,6 +4621,11 @@ function renderCompanyDetailView() {
         Object.assign(window, {
             setLanguage,
             toggleTheme,
+            toggleLike,
+            toggleFavorite,
+            sendComment,
+            deleteComment,
+            sharePhoto,
             navigate,
             handleGlobalSearch,
             openAuthModal,
