@@ -3469,6 +3469,7 @@ function renderCompanyDetailView() {
             ${renderVehicleTableHtml(filteredVehicles, false)}
         </div>
     `;
+    renderCompanyRoutes();
 }
         
 
@@ -4144,6 +4145,7 @@ function renderCompanyDetailView() {
                         <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_photo_file'))}</label>
                         <input id="pFile" type="file" accept="image/*" required class="w-full text-xs text-slate-600">
                     </div>
+                    <select id="pRoute" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md"></select>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_photo_loc'))}</label>
@@ -4168,6 +4170,8 @@ function renderCompanyDetailView() {
             const vSel = document.getElementById('pVehicleId');
             if (!vSel) return;
             const vehicles = state.vehicles.filter(v => v.cityId === cityId);
+            watchRoutes();
+            document.getElementById('pRoute').innerHTML = routeOptions(cityId);
             vSel.innerHTML = `<option value="">${escapeHtml(t('opt_no_link'))}</option>` +
                 vehicles.map(v => `<option value="${escapeHtml(v.id)}">№${escapeHtml(v.fleetNumber)} (${escapeHtml(v.model)})</option>`).join('');
         }
@@ -4224,6 +4228,7 @@ function renderCompanyDetailView() {
                 cityId,
                 vehicleId: document.getElementById('pVehicleId').value || null,
                 url: finalUrl,
+                routeId: document.getElementById('pRoute').value,
                 location: document.getElementById('pLocation').value.trim(),
                 date: document.getElementById('pDate').value,
                 author: state.currentUser.nickname,
@@ -4244,6 +4249,116 @@ function renderCompanyDetailView() {
             pl: ['Komentarze','Twój komentarz','Wpisz tekst','Wyślij','Opublikowano','Dodaj do ulubionych','W ulubionych','Udostępnij zdjęcie','Zgłoś nieścisłość','Link skopiowany','Zaloguj się, aby komentować i lajkować'],
             de: ['Kommentare','Ihr Kommentar','Text eingeben','Senden','Veröffentlicht','Zu Favoriten','In Favoriten','Foto teilen','Ungenauigkeit melden','Link kopiert','Zum Kommentieren und Liken anmelden']
         };
+        const RW = {
+            uk: ['Маршрути','Додати маршрут','Номер','Статус','Діючий','Тимчасовий','Закритий','Назва маршруту','Режим роботи','Регулярний','Початок','Кінець','Примітка','Додати до історії','Зберегти','Видалити','Без маршруту','Вид транспорту'],
+            ru: ['Маршруты','Добавить маршрут','Номер','Статус','Действует','Временный','Закрыт','Название маршрута','Режим работы','Регулярный','Начало','Конец','Примечание','Добавить в историю','Сохранить','Удалить','Без маршрута','Вид транспорта'],
+            en: ['Routes','Add route','Number','Status','Active','Temporary','Closed','Route name','Mode','Regular','Start','End','Note','Add to history','Save','Delete','No route','Transport type'],
+            pl: ['Linie','Dodaj linię','Numer','Status','Czynna','Tymczasowa','Zamknięta','Nazwa linii','Tryb','Regularna','Początek','Koniec','Uwagi','Dodaj do historii','Zapisz','Usuń','Bez linii','Rodzaj transportu'],
+            de: ['Linien','Linie hinzufügen','Nummer','Status','In Betrieb','Vorübergehend','Eingestellt','Linienname','Betriebsart','Regulär','Beginn','Ende','Anmerkung','Zur Historie hinzufügen','Speichern','Löschen','Keine Linie','Verkehrsmittel']
+        };
+        const ROUTE_ICONS = { Bus: 'fa-bus', Trolleybus: 'fa-bus-simple', Tram: 'fa-train-tram', Minibus: 'fa-van-shuttle', Metro: 'fa-train-subway' };
+        const ROUTE_STATUS = { active: 4, temp: 5, closed: 6 };
+        let routesStarted = false;
+        const rw = i => RW[currentLang][i];
+        function watchRoutes() {
+            const col = getCompatCol('routes');
+            if (routesStarted || !col) return;
+            routesStarted = true;
+            col.onSnapshot(snap => {
+                state.routes = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+                renderAll();
+            }, err => console.warn(err));
+        }
+        const latestLeg = r => [...(r?.history || [])].sort((a, b) => (b.start || '').localeCompare(a.start || ''))[0] || {};
+        const mayRoute = cityId => isAdmin() || isLocalEditorOfCity(cityId);
+        function routeOptions(cityId, selected) {
+            return `<option value="">${escapeHtml(rw(16))}</option>` + (state.routes || []).filter(r => r.cityId === cityId)
+                .map(r => `<option value="${escapeHtml(r.id)}" ${r.id === selected ? 'selected' : ''}>${escapeHtml(`${r.type} ${r.number} · ${latestLeg(r).name || ''}`)}</option>`).join('');
+        }
+        function renderCompanyRoutes() {
+            watchRoutes();
+            const co = (state.companies || []).find(c => c.id === state.activeCompanyId);
+            const card = document.querySelector('#companyDetailContent .rounded-xl');
+            if (!co || !card) return;
+            const list = (state.routes || []).filter(r => r.companyId === co.id).sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
+            card.insertAdjacentHTML('beforeend', `<div class="mt-4 pt-4 border-t border-slate-200 flex flex-wrap items-center gap-2">
+                <b class="text-sm text-slate-700 mr-1">${escapeHtml(rw(0))}</b>
+                ${list.map(r => `<button type="button" onclick="openRoute('${escapeJsArg(r.id)}')" title="${escapeHtml(latestLeg(r).name || '')}" class="px-3 py-1.5 rounded-md border border-slate-200 bg-white shadow-sm font-bold text-slate-800 ${r.status === 'closed' ? 'opacity-50 line-through' : ''}"><i class="fa-solid ${ROUTE_ICONS[r.type] || 'fa-route'} mr-2"></i>${escapeHtml(r.number)}</button>`).join('')}
+                ${mayRoute(co.cityId) ? `<button type="button" onclick="openRoute('')" class="px-3 py-1.5 rounded-md bg-blue-700 text-white text-xs font-bold">+ ${escapeHtml(rw(1))}</button>` : ''}
+            </div>`);
+        }
+        function openRoute(id) {
+            const r = (state.routes || []).find(x => x.id === id);
+            const co = state.companies.find(c => c.id === (r?.companyId || state.activeCompanyId));
+            if (!co) return;
+            const e = escapeHtml, edit = mayRoute(co.cityId), cls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-md';
+            const legs = [...(r?.history || [])].sort((a, b) => (b.start || '').localeCompare(a.start || ''));
+            const opts = (pairs, cur) => pairs.map(([val, label]) => `<option value="${val}" ${val === cur ? 'selected' : ''}>${e(label)}</option>`).join('');
+            const field = (idx, html) => `<label class="block text-xs font-semibold text-slate-600">${e(rw(idx))}${html}</label>`;
+            openModal(r ? `${r.type} ${r.number}` : rw(1), `<div class="space-y-4">
+                ${r ? `<p class="text-sm text-slate-700"><b>${e(legs[0]?.name || '')}</b> · ${e(rw(ROUTE_STATUS[r.status] ?? 4))} · ${e(co.name)}</p>
+                <div class="overflow-x-auto"><table class="w-full text-xs text-left text-slate-700">
+                    <tr class="bg-slate-100">${[7, 8, 10, 11, 12].map(i => `<th class="p-2">${e(rw(i))}</th>`).join('')}<th></th></tr>
+                    ${legs.map(l => `<tr class="border-b border-slate-200"><td class="p-2">${e(l.name)}</td><td class="p-2">${e(rw(l.mode === 'temp' ? 5 : 9))}</td><td class="p-2">${e(l.start || '')}</td><td class="p-2">${e(l.end || '')}</td><td class="p-2">${e(l.note || '')}</td><td>${edit ? `<button type="button" onclick="deleteLeg('${escapeJsArg(r.id)}', ${r.history.indexOf(l)})" class="text-rose-600 p-2"><i class="fa-solid fa-trash"></i></button>` : ''}</td></tr>`).join('')}
+                </table></div>` : ''}
+                ${edit ? `<div class="grid sm:grid-cols-2 gap-3">
+                    ${field(2, `<input id="rNumber" maxlength="10" value="${e(r?.number || '')}" class="${cls}">`)}
+                    ${field(17, `<select id="rType" class="${cls}">${opts(Object.keys(ROUTE_ICONS).map(k => [k, k]), r?.type || 'Bus')}</select>`)}
+                    ${field(3, `<select id="rStatus" class="${cls}">${opts(Object.entries(ROUTE_STATUS).map(([k, i]) => [k, rw(i)]), r?.status || 'active')}</select>`)}
+                </div>
+                <b class="block text-sm text-slate-700">${e(rw(13))}</b>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    ${field(7, `<input id="lName" maxlength="100" class="${cls}">`)}
+                    ${field(8, `<select id="lMode" class="${cls}">${opts([['regular', rw(9)], ['temp', rw(5)]])}</select>`)}
+                    ${field(10, `<input id="lStart" type="date" class="${cls}">`)}
+                    ${field(11, `<input id="lEnd" type="date" class="${cls}">`)}
+                    ${field(12, `<input id="lNote" maxlength="300" class="${cls}">`)}
+                </div>
+                <div class="flex justify-between">
+                    ${r ? `<button type="button" onclick="deleteRoute('${escapeJsArg(r.id)}')" class="text-xs text-rose-600">${e(rw(15))}</button>` : '<span></span>'}
+                    <button type="button" onclick="saveRoute('${escapeJsArg(r?.id || '')}')" class="px-4 py-2 text-xs font-bold rounded-md bg-blue-700 text-white">${e(rw(14))}</button>
+                </div>` : ''}
+            </div>`, 'max-w-3xl');
+        }
+        async function saveRoute(id) {
+            const val = n => document.getElementById(n).value.trim();
+            const old = (state.routes || []).find(x => x.id === id);
+            const co = state.companies.find(c => c.id === (old?.companyId || state.activeCompanyId));
+            const history = [...(old?.history || [])];
+            if (val('lName')) history.push({ name: val('lName'), mode: val('lMode'), start: val('lStart'), end: val('lEnd'), note: val('lNote') });
+            if (!val('rNumber') || !history.length) return showToast(`${rw(2)}, ${rw(7)}`, true);
+            const data = { companyId: co.id, cityId: co.cityId, number: val('rNumber'), type: val('rType'), status: val('rStatus'), history };
+            try {
+                const col = getCompatCol('routes');
+                if (id) await col.doc(id).update(data); else await col.add(data);
+                closeModal();
+            } catch (err) { console.warn(err); showToast(t('err_db'), true); }
+        }
+        async function deleteLeg(id, index) {
+            const r = state.routes.find(x => x.id === id);
+            if (!confirm(rw(15) + '?')) return;
+            try {
+                await getCompatCol('routes').doc(id).update({ history: r.history.filter((_, i) => i !== index) });
+                closeModal();
+            } catch (err) { showToast(t('err_db'), true); }
+        }
+        async function deleteRoute(id) {
+            if (!confirm(rw(15) + '?')) return;
+            try { await getCompatCol('routes').doc(id).delete(); closeModal(); } catch (err) { showToast(t('err_db'), true); }
+        }
+
+        function editRoute() {
+            const p = state.photos.find(x => x.id === state.activePhotoId);
+            if (!p) return;
+            openModal(rw(0), `<select id="photoRoute" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md">${routeOptions(p.cityId, p.routeId)}</select>
+                <button type="button" onclick="savePhotoRoute()" class="mt-3 px-4 py-2 text-xs font-bold rounded-md bg-blue-700 text-white">${escapeHtml(rw(14))}</button>`);
+        }
+        async function savePhotoRoute() {
+            const id = document.getElementById('photoRoute').value;
+            await dbUpdate('photos', state.activePhotoId, { routeId: id, route: '', routeName: '' });
+            closeModal();
+            renderPhotoView();
+        }
         const social = { id: null, comments: [], likes: [], stop: [] };
         let linkedPhoto = location.hash.startsWith('#photo-') ? location.hash.slice(7) : null;
 
@@ -4315,6 +4430,10 @@ function renderCompanyDetailView() {
             const own = p && u && p.author === u.nickname;
             if (!p || !(isApprovedPhoto(p) || mayEdit || own)) { box.innerHTML = `<p class="p-8 text-center text-slate-500">${escapeHtml(t('word_photo'))}: —</p>`; return; }
             watchPhoto(p.id);
+            watchRoutes();
+            const rt = (state.routes || []).find(r => r.id === p.routeId);
+            const routeNo = rt ? rt.number : p.route;
+            const routeTitle = rt ? latestLeg(rt).name : p.routeName;
             const L = PH[currentLang], e = escapeHtml;
             const city = state.cities.find(c => c.id === p.cityId);
             const v = state.vehicles.find(x => x.id === p.vehicleId);
@@ -4336,6 +4455,7 @@ function renderCompanyDetailView() {
                     <div class="text-xs text-slate-500"><b class="text-slate-800">${e(city?.title || '')}</b> | ${e(city?.country || '')}<br>${e(v?.depot || '')}</div>
                     ${v ? `<button type="button" onclick="navigate('vehicleDetail','${escapeJsArg(v.id)}')" class="px-4 py-2 rounded-lg border-2 border-slate-300 text-2xl font-bold font-mono text-slate-800">${e(v.plate || v.fleetNumber)}</button>
                     <div class="text-sm text-slate-800"><b>${e(v.model || '')}</b><br><span class="text-slate-500">${e(v.builtDate || '')}</span></div>` : ''}
+                    ${routeNo ? `<div class="flex items-center gap-3 px-3 py-2 rounded-lg border border-slate-300 bg-slate-100"><b class="text-lg text-slate-800"><i class="fa-solid ${ROUTE_ICONS[rt?.type] || 'fa-route'} mr-2"></i>${e(routeNo)}</b><span class="text-xs text-slate-600">${e(routeTitle || '')}</span></div>` : ''}
                 </div>
                 <div class="grid md:grid-cols-3 gap-6">
                     <div class="space-y-3">
@@ -4343,6 +4463,7 @@ function renderCompanyDetailView() {
                         ${action((fav ? 'fa-solid' : 'fa-regular') + ' fa-bookmark', L[fav ? 6 : 5], 'toggleFavorite()')}
                         ${action('fa-solid fa-share', L[7], 'sharePhoto()')}
                         ${v ? action('fa-solid fa-circle-exclamation', L[8], `openCorrectionModal('${escapeJsArg(v.id)}')`) : ''}
+                        ${mayEdit ? action('fa-solid fa-route', rw(0), 'editRoute()') : ''}
                         ${mayEdit || (own && !isApprovedPhoto(p)) ? action('fa-solid fa-trash', t('btn_delete_photo'), `deletePhoto('${escapeJsArg(p.id)}')`) : ''}
                     </div>
                     <div class="md:col-span-2 space-y-3">
@@ -4622,6 +4743,12 @@ function renderCompanyDetailView() {
             setLanguage,
             toggleTheme,
             toggleLike,
+            editRoute,
+            savePhotoRoute,
+            openRoute,
+            saveRoute,
+            deleteLeg,
+            deleteRoute,
             toggleFavorite,
             sendComment,
             deleteComment,
