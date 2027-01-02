@@ -2887,11 +2887,39 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             document.getElementById('dbTableContainer').innerHTML = renderVehicleTableHtml(filtered, true);
         }
 
+        const SL = {
+            uk: ['Сортувати','За бортовим номером','За типом','За роком випуску','За датою прибуття','За датою списання','Списаний (дата)'],
+            ru: ['Сортировать','По бортовому номеру','По типу','По году выпуска','По дате прибытия','По дате списания','Списан (дата)'],
+            en: ['Sort','By fleet number','By type','By year built','By arrival date','By scrapping date','Scrapped (date)'],
+            pl: ['Sortuj','Wg numeru taborowego','Wg typu','Wg roku produkcji','Wg daty przybycia','Wg daty kasacji','Skasowany (data)'],
+            de: ['Sortieren','Nach Wagennummer','Nach Typ','Nach Baujahr','Nach Ankunftsdatum','Nach Ausmusterung','Ausgemustert (Datum)']
+        };
+        let vehicleSort = 1;
+        function setVehicleSort(value) { vehicleSort = Number(value); renderAll(); }
+        const sortSelect = () => `<label class="flex items-center gap-2 p-2 text-xs text-slate-600">${escapeHtml(SL[currentLang][0])}
+            <select onchange="setVehicleSort(this.value)" class="px-2 py-1.5 text-sm border border-slate-300 rounded-md bg-white">${[1, 2, 3, 4, 5].map(i => `<option value="${i}" ${vehicleSort === i ? 'selected' : ''}>${escapeHtml(SL[currentLang][i])}</option>`).join('')}</select></label>`;
+        // «01.12.2016», «12.2016» или «2016» -> 20161201; пустые даты идут в конец
+        function dateKey(text) {
+            const m = String(text || '').match(/(?:(?:(\d{1,2})\.)?(\d{1,2})\.)?((?:19|20)\d\d)/);
+            return m ? Number(m[3]) * 10000 + Number(m[2] || 0) * 100 + Number(m[1] || 0) : 99999999;
+        }
+        function sortVehicles(list) {
+            const text = (a, b) => String(a || '').localeCompare(String(b || ''), undefined, { numeric: true });
+            const number = (a, b) => text(a.fleetNumber, b.fleetNumber);
+            const by = [null, number,
+                (a, b) => text(a.model, b.model),
+                (a, b) => dateKey(a.builtDate) - dateKey(b.builtDate),
+                (a, b) => dateKey(a.dateFrom) - dateKey(b.dateFrom),
+                (a, b) => dateKey(a.dateTo) - dateKey(b.dateTo)][vehicleSort];
+            return [...list].sort((a, b) => by(a, b) || number(a, b));
+        }
+
         function renderVehicleTableHtml(vehicles, showCityCol = true) {
             if (vehicles.length === 0) {
                 return `<div class="p-10 text-center text-sm text-slate-400">${escapeHtml(t('no_records'))}</div>`;
             }
             return `
+                ${sortSelect()}
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm text-left">
                         <thead class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
@@ -2907,7 +2935,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
-                            ${vehicles.map(v => {
+                            ${sortVehicles(vehicles).map(v => {
                                 const city = state.cities.find(c => c.id === v.cityId);
                                 const st = STATUS_MAP[v.status] || STATUS_MAP.unknown;
                                 const canEdit = isLocalEditorOfCity(v.cityId);
@@ -2942,7 +2970,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         function openVehicleModal(vehicleId = null, preselectedCityId = null, copyFromId = null) {
             const source = copyFromId ? state.vehicles.find(x => x.id === copyFromId) : null;
             // копия: всё, кроме номеров, VIN и истории
-            const v = source ? { ...source, fleetNumber: '', plate: '', vin: '', factoryNumber: '', history: '' }
+            const v = source ? { ...source, fleetNumber: '', plate: '', vin: '', factoryNumber: '', history: '', dateTo: '' }
                 : (vehicleId ? state.vehicles.find(x => x.id === vehicleId) : null);
             const editableCities = getEditableCities();
             if (editableCities.length === 0) {
@@ -3033,6 +3061,10 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_date_from'))}</label>
                             <input id="vDateFrom" type="text" value="${v ? escapeHtml(v.dateFrom || '') : ''}" placeholder="01.12.2016" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                         </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(SL[currentLang][6])}</label>
+                            <input id="vDateTo" type="text" value="${v ? escapeHtml(v.dateTo || '') : ''}" placeholder="01.12.2025" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md">
+                        </div>
                     </div>
 
                     <div>
@@ -3086,6 +3118,7 @@ async function handleVehicleSubmit(e, vehicleId) {
                 vin: document.getElementById('vVin').value.trim(),
                 purpose: document.getElementById('vPurpose').value.trim(),
                 dateFrom: document.getElementById('vDateFrom').value.trim(),
+                dateTo: document.getElementById('vDateTo').value.trim(),
                 notes: document.getElementById('vNotes').value.trim(),
                 history: document.getElementById('vHistory').value.trim(),
                 updatedAt: new Date().toISOString()
@@ -4873,6 +4906,7 @@ function renderCompanyDetailView() {
             toggleTheme,
             toggleLike,
             editRoute,
+            setVehicleSort,
             setFleet,
             openPlace,
             openProfile,
