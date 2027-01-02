@@ -176,6 +176,7 @@
         </section>
 
         <!-- 2.7 КАРТКА МОДЕЛІ -->
+        <section id="view-mfrDetail" class="view-section hidden space-y-5 fade-in"></section>
         <section id="view-modelDetail" class="view-section hidden space-y-5 fade-in">
             <div id="modelDetailContent"></div>
         </section>
@@ -2446,7 +2447,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             if (target) target.classList.remove('hidden');
 
             document.querySelectorAll('.nav-btn').forEach(btn => {
-                const isActive = btn.dataset.view === view || ((view === 'cityDetail' || view === 'companyDetail') && btn.dataset.view === 'cities') || ((view === 'vehicleDetail' || view === 'modelDetail') && btn.dataset.view === 'database');
+                const isActive = btn.dataset.view === view || ((view === 'cityDetail' || view === 'companyDetail') && btn.dataset.view === 'cities') || ((view === 'vehicleDetail' || view === 'modelDetail' || view === 'mfrDetail') && btn.dataset.view === 'database');
                 btn.className = isActive
                     ? 'nav-btn px-3 py-1.5 rounded-md font-semibold whitespace-nowrap transition-colors flex items-center gap-1.5 bg-blue-50 text-blue-700'
                     : 'nav-btn px-3 py-1.5 rounded-md font-medium whitespace-nowrap transition-colors flex items-center gap-1.5 text-slate-600 hover:bg-slate-100';
@@ -2475,6 +2476,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             else if (state.currentView === 'companyDetail') renderCompanyDetailView();
             else if (state.currentView === 'vehicleDetail') renderVehicleDetailView();
             else if (state.currentView === 'modelDetail') renderModelDetailView();
+            else if (state.currentView === 'mfrDetail') renderMfrView();
             else if (state.currentView === 'database') renderDatabaseView();
             else if (state.currentView === 'models') renderModelsView();
             else if (state.currentView === 'gallery') renderGalleryView();
@@ -3194,6 +3196,13 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                             </select>
                         </div>
                         <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_manufacturer'))} 2</label>
+                            <select id="vManufacturer2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                                <option value="">—</option>
+                                ${(state.manufacturers || []).map(mf => `<option value="${escapeHtml(mf.name)}" ${v && v.manufacturer2 === mf.name ? 'selected' : ''}>${escapeHtml(mf.name)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_type'))}</label>
                             <input id="vType" type="text" value="${v ? escapeHtml(v.vehicleType || '') : ''}" placeholder="Bus / Trolleybus / Tram" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                         </div>
@@ -3266,6 +3275,7 @@ async function handleVehicleSubmit(e, vehicleId) {
                 builtDate: document.getElementById('vYear').value.trim(),
                 status: document.getElementById('vStatus').value,
                 manufacturer: document.getElementById('vManufacturer').value.trim(),
+                manufacturer2: document.getElementById('vManufacturer2').value.trim(),
                 vehicleType: document.getElementById('vType').value.trim(),
                 factoryNumber: document.getElementById('vFactoryNumber').value.trim(),
                 vin: document.getElementById('vVin').value.trim(),
@@ -3783,11 +3793,11 @@ function renderCompanyDetailView() {
                         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-10 gap-x-4 gap-y-3 text-xs">
                             <div class="col-span-2 lg:col-span-2">
                                 <div class="text-slate-400 text-[11px] mb-0.5">${escapeHtml(t('vd_manufacturer'))}</div>
-                                <div class="font-bold text-slate-800">${escapeHtml(v.manufacturer || '—')}</div>
+                                <div class="font-bold text-slate-800">${mfrLinks(v.manufacturer, v.manufacturer2)}</div>
                             </div>
                             <div>
                                 <div class="text-slate-400 text-[11px] mb-0.5">${escapeHtml(t('th_model'))}</div>
-                                <div class="font-bold text-slate-800">${escapeHtml(v.model || '—')}</div>
+                                <div class="font-bold text-slate-800">${(x => x ? `<button type="button" onclick="navigate('modelDetail','${escapeJsArg(x.id)}')" class="text-blue-700 hover:underline font-bold">${escapeHtml(v.model)}</button>` : escapeHtml(v.model || '—'))(state.models.find(x => x.name === v.model))}</div>
                             </div>
                             <div>
                                 <div class="text-slate-400 text-[11px] mb-0.5">${escapeHtml(t('vd_vehicle_type'))}</div>
@@ -3878,7 +3888,7 @@ function renderCompanyDetailView() {
                         ${[...state.manufacturers].sort((a,b) => (a.name||'').localeCompare(b.name||'')).map(mf => `
                             <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-xs font-semibold text-slate-700">
                                 <i class="fa-solid fa-industry text-slate-400 text-[10px]"></i>
-                                ${escapeHtml(mf.name)}
+                                ${mfrLinks(mf.name)}
                                 ${isAdmin() ? `<button type="button" onclick="deleteManufacturer('${escapeJsArg(mf.id)}')" class="text-slate-400 hover:text-rose-600 ml-1"><i class="fa-solid fa-xmark text-[10px]"></i></button>` : ''}
                             </span>
                         `).join('')}
@@ -3907,7 +3917,7 @@ function renderCompanyDetailView() {
                         <button type="button" onclick="navigate('modelDetail', '${safe}')" class="text-blue-700 hover:underline font-semibold">${escapeHtml(m.name)}</button>
                         ${subs.length ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">${subs.length} ${escapeHtml(t('md_submodels'))}</span>` : ''}
                     </div></td>
-                    <td class="px-4 py-2.5 text-xs text-slate-500">${escapeHtml(maker || '—')}</td>
+                    <td class="px-4 py-2.5 text-xs text-slate-500">${escapeHtml([maker, m.manufacturer2].filter(Boolean).join(', ') || '—')}</td>
                     <td class="px-4 py-2.5 text-right text-slate-600 font-semibold">${count}</td>
                     <td class="px-4 py-2.5 text-right">${isAdmin() ? `<button type="button" onclick="deleteModel('${safe}')" class="p-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>` : '—'}</td>
                 </tr>` + (isExp ? subs.map(x => row(x, depth + 1, maker)).join('') : '');
@@ -3927,6 +3937,68 @@ function renderCompanyDetailView() {
                     <tbody class="divide-y divide-slate-100">${rows}</tbody>
                 </table>
             `;
+        }
+
+        const mfrLinks = (...names) => names.filter(Boolean).map(n => `<button type="button" onclick="openMfr('${escapeJsArg(n)}')" class="text-blue-700 hover:underline">${escapeHtml(n)}</button>`).join(', ') || '—';
+        const MF = { uk: ['Країна', 'Опис', 'Моделі'], ru: ['Страна', 'Описание', 'Модели'], en: ['Country', 'Description', 'Models'], pl: ['Kraj', 'Opis', 'Modele'], de: ['Land', 'Beschreibung', 'Modelle'] };
+        function openMfr(name) { state.activeMfrName = name; navigate('mfrDetail'); }
+
+        function renderMfrView() {
+            const name = state.activeMfrName, e = escapeHtml, L = MF[currentLang];
+            const mf = state.manufacturers.find(x => x.name === name);
+            const made = x => x.manufacturer === name || x.manufacturer2 === name;
+            const models = state.models.filter(made);
+            document.getElementById('view-mfrDetail').innerHTML = `
+                <div class="bg-white border border-slate-200 rounded-lg p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <h1 class="text-2xl font-extrabold text-slate-900">${e(name || '')}</h1>
+                        ${isAdmin() && mf ? `<button type="button" onclick="openEditMfr('${escapeJsArg(mf.id)}')" class="px-3 py-1.5 text-xs font-bold rounded-md border border-slate-300 text-slate-700">${e(t('btn_edit'))}</button>` : ''}
+                    </div>
+                    ${mf?.country ? `<p class="text-sm text-slate-500">${e(L[0])}: ${e(mf.country)}</p>` : ''}
+                    ${mf?.description ? `<p class="text-sm text-slate-600 whitespace-pre-line">${e(mf.description)}</p>` : ''}
+                    <p class="text-sm">${e(t('th_units_count'))}: <b>${state.vehicles.filter(made).length}</b></p>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-lg p-5 text-sm">
+                    <h2 class="font-bold text-slate-900 mb-2">${e(L[2])} (${models.length})</h2>
+                    ${models.map(m => `<button type="button" onclick="navigate('modelDetail','${escapeJsArg(m.id)}')" class="block py-1 text-blue-700 hover:underline">${e(m.name)}</button>`).join('') || '—'}
+                </div>`;
+        }
+
+        function openEditMfr(id) {
+            const mf = state.manufacturers.find(x => x.id === id);
+            if (!mf || !isAdmin()) return;
+            const e = escapeHtml, L = MF[currentLang], cls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-md';
+            openModal(t('btn_edit'), `
+                <form onsubmit="handleEditMfr(event, '${escapeJsArg(id)}')" class="space-y-3 text-xs font-semibold text-slate-600">
+                    <label class="block">${e(t('lbl_v_manufacturer'))}<input id="mfName" required value="${e(mf.name)}" class="${cls}"></label>
+                    <label class="block">${e(L[0])}<input id="mfCountry" value="${e(mf.country || '')}" class="${cls}"></label>
+                    <label class="block">${e(L[1])}<textarea id="mfDesc" rows="5" class="${cls}">${e(mf.description || '')}</textarea></label>
+                    <button type="submit" class="px-4 py-2 rounded-md bg-blue-700 text-white font-bold">${e(t('btn_save'))}</button>
+                </form>`, 'max-w-sm');
+        }
+
+        async function handleEditMfr(ev, id) {
+            ev.preventDefault();
+            const mf = state.manufacturers.find(x => x.id === id);
+            const name = document.getElementById('mfName').value.trim();
+            if (!mf || !isAdmin() || !name) return;
+            if (state.manufacturers.some(x => x.id !== id && (x.name || '').toLowerCase() === name.toLowerCase())) return showToast('✕ ' + name, true);
+            const writes = [[getCompatCol('manufacturers').doc(id), { name, country: document.getElementById('mfCountry').value.trim(), description: document.getElementById('mfDesc').value.trim() }]];
+            if (name !== mf.name) for (const col of ['models', 'vehicles']) for (const x of state[col]) {
+                const patch = {};
+                for (const f of ['manufacturer', 'manufacturer2']) if (x[f] === mf.name) patch[f] = name;
+                if (Object.keys(patch).length) writes.push([getCompatCol(col).doc(x.id), patch]);
+            }
+            try {
+                for (let i = 0; i < writes.length; i += 400) {
+                    const batch = window.db.batch();
+                    writes.slice(i, i + 400).forEach(([ref, patch]) => batch.update(ref, patch));
+                    await batch.commit();
+                }
+                state.activeMfrName = name;
+                closeModal();
+                renderAll();
+            } catch (err) { console.warn(err); showToast(t('err_db'), true); }
         }
 
         function openAddManufacturerModal() {
@@ -3997,6 +4069,13 @@ function renderCompanyDetailView() {
                             ${(state.manufacturers || []).map(mf => `<option value="${escapeHtml(mf.name)}">${escapeHtml(mf.name)}</option>`).join('')}
                         </select>
                     </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_manufacturer'))} 2</label>
+                        <select id="newModelMfr2Input" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                            <option value="">—</option>
+                            ${(state.manufacturers || []).map(mf => `<option value="${escapeHtml(mf.name)}">${escapeHtml(mf.name)}</option>`).join('')}
+                        </select>
+                    </div>
                     <div class="flex justify-end gap-2">
                         <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold rounded-md border border-slate-300">${escapeHtml(t('btn_cancel'))}</button>
                         <button type="submit" class="px-4 py-2 text-xs font-bold rounded-md bg-blue-700 text-white">${escapeHtml(t('btn_add'))}</button>
@@ -4015,7 +4094,7 @@ function renderCompanyDetailView() {
                 showToast(t('toast_model_exists'), true);
                 return;
             }
-            await dbCreate('models', { name, parentId, manufacturer, createdAt: new Date().toISOString() });
+            await dbCreate('models', { name, parentId, manufacturer, manufacturer2: document.getElementById('newModelMfr2Input').value, createdAt: new Date().toISOString() });
             closeModal();
             showToast(`${t('toast_model_added')}: ${name}`);
         }
@@ -4187,7 +4266,7 @@ function renderCompanyDetailView() {
                             </div>
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100 text-xs">
                                 <div><div class="text-slate-400 text-[11px]">${escapeHtml(t('md_brand'))}</div><div class="font-bold">${escapeHtml((m.name || '').split(' ')[0] || '—')}</div></div>
-                                <div><div class="text-slate-400 text-[11px]">${escapeHtml(t('lbl_v_manufacturer'))}</div><div class="font-bold">${escapeHtml(m.manufacturer || '—')}</div></div>
+                                <div><div class="text-slate-400 text-[11px]">${escapeHtml(t('lbl_v_manufacturer'))}</div><div class="font-bold">${mfrLinks(m.manufacturer, m.manufacturer2)}</div></div>
                                 <div><div class="text-slate-400 text-[11px]">${escapeHtml(t('md_submodels'))}</div><div class="font-bold">${subModels.length}</div></div>
                                 <div><div class="text-slate-400 text-[11px]">${escapeHtml(t('th_units_count'))}</div><div class="font-bold">${vehicles.length}</div></div>
                             </div>
@@ -4210,12 +4289,13 @@ function renderCompanyDetailView() {
             const e = escapeHtml, cls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-md';
             const banned = [id, ...modelDescendants(id).map(x => x.id)];
             const parents = state.models.filter(x => !banned.includes(x.id)).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
-            const makers = [...new Set([m.manufacturer, ...state.manufacturers.map(x => x.name)].filter(Boolean))];
+            const makers = [...new Set([m.manufacturer, m.manufacturer2, ...state.manufacturers.map(x => x.name)].filter(Boolean))];
             const option = (value, label, current) => `<option value="${e(value)}" ${value === current ? 'selected' : ''}>${e(label)}</option>`;
             openModal(t('btn_edit'), `
                 <form onsubmit="handleEditModel(event, '${escapeJsArg(id)}')" class="space-y-3 text-xs font-semibold text-slate-600">
                     <label class="block">${e(t('label_model_name'))}<input id="editModelName" required value="${e(m.name)}" class="${cls}"></label>
                     <label class="block">${e(t('lbl_v_manufacturer'))}<select id="editModelMfr" class="${cls}"><option value="">—</option>${makers.map(n => option(n, n, m.manufacturer)).join('')}</select></label>
+                    <label class="block">${e(t('lbl_v_manufacturer'))} 2<select id="editModelMfr2" class="${cls}"><option value="">—</option>${makers.map(n => option(n, n, m.manufacturer2)).join('')}</select></label>
                     <label class="block">${e(t('label_parent_model'))}<select id="editModelParent" class="${cls}"><option value="">${e(t('opt_no_parent_model'))}</option>${parents.map(x => option(x.id, x.name, m.parentId)).join('')}</select></label>
                     <div class="flex justify-end gap-2">
                         <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-md border border-slate-300">${e(t('btn_cancel'))}</button>
@@ -4230,6 +4310,7 @@ function renderCompanyDetailView() {
             if (!m || !isAdmin()) return;
             const name = document.getElementById('editModelName').value.trim();
             const manufacturer = document.getElementById('editModelMfr').value;
+            const manufacturer2 = document.getElementById('editModelMfr2').value;
             const parentId = document.getElementById('editModelParent').value || null;
             if (!name) return;
             if (state.models.some(x => x.id !== id && (x.name || '').toLowerCase() === name.toLowerCase())) return showToast(t('toast_model_exists'), true);
@@ -4239,9 +4320,10 @@ function renderCompanyDetailView() {
                 const patch = {};
                 if (name !== m.name) patch.model = name;
                 if (manufacturer !== (m.manufacturer || '') && (!v.manufacturer || v.manufacturer === m.manufacturer)) patch.manufacturer = manufacturer;
+                if (manufacturer2 !== (m.manufacturer2 || '') && (!v.manufacturer2 || v.manufacturer2 === m.manufacturer2)) patch.manufacturer2 = manufacturer2;
                 return { id: v.id, patch };
             }).filter(x => Object.keys(x.patch).length);
-            const writes = [{ ref: getCompatCol('models').doc(id), patch: { name, manufacturer, parentId } },
+            const writes = [{ ref: getCompatCol('models').doc(id), patch: { name, manufacturer, manufacturer2, parentId } },
                 ...changes.map(x => ({ ref: getCompatCol('vehicles').doc(x.id), patch: x.patch }))];
             const button = ev.submitter;
             button.disabled = true;
@@ -4806,7 +4888,7 @@ function renderCompanyDetailView() {
                     <div class="p-4 flex flex-wrap items-center justify-between gap-3 text-sm text-white">
                         <span><i class="fa-regular fa-user mr-2"></i><button type="button" onclick="openAuthorProfile('${escapeJsArg(p.author)}')" class="font-bold underline">${e(p.author || '—')}</button> · ${e(p.date || '')}</span>
                         <button type="button" onclick="toggleLike()" class="px-4 py-2 rounded-lg border border-slate-600 ${liked ? 'text-rose-400' : ''}"><i class="fa-${liked ? 'solid' : 'regular'} fa-heart mr-2"></i>${social.likes.length}</button>
-                        <span><i class="fa-solid fa-location-dot mr-2"></i><button type="button" onclick="navigate('cityDetail','${escapeJsArg(p.cityId)}')" class="font-bold underline">${e(city?.title || '')}</button>${p.location ? `, <button type="button" onclick="openPlace('${escapeJsArg(p.id)}')" class="underline">${e(p.location)}</button>` : ''}</span>
+                        <span><i class="fa-solid fa-location-dot mr-2"></i>${flagImg(state.countries.find(x => x.id === city?.countryId))} <button type="button" onclick="navigate('cityDetail','${escapeJsArg(p.cityId)}')" class="font-bold underline">${e(city?.title || '')}</button>${p.location ? `, <button type="button" onclick="openPlace('${escapeJsArg(p.id)}')" class="underline">${e(p.location)}</button>` : ''}</span>
                     </div>
                 </div>
                 <div class="bg-white border border-slate-200 rounded-lg p-4 flex flex-wrap items-center justify-center gap-4">
@@ -5120,6 +5202,9 @@ function renderCompanyDetailView() {
             editRoute,
             openCountryModal,
             openEditModelModal,
+            openMfr,
+            openEditMfr,
+            handleEditMfr,
             handleEditModel,
             handleCountrySubmit,
             openCountryEditors,
