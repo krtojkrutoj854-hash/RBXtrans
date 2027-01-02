@@ -106,6 +106,7 @@
                         <button type="button" data-lang="de" onclick="setLanguage('de')" class="lang-btn px-1.5 py-1 rounded transition-colors">DE</button>
                     </div>
                     <button type="button" onclick="toggleTheme()" data-i18n-title="theme_toggle" class="w-8 h-8 rounded-md border border-slate-200 bg-white text-slate-600"><i class="fa-solid fa-circle-half-stroke"></i></button>
+                    <button type="button" onclick="openProfile()" aria-label="Profile" class="w-8 h-8 rounded-md border border-slate-200 bg-white text-slate-600"><i class="fa-solid fa-user"></i></button>
                     <div id="authHeaderArea" class="flex items-center gap-2 shrink-0"></div>
                 </div>
             </div>
@@ -276,6 +277,7 @@
             <ol id="rulesList" class="max-w-2xl list-decimal pl-10 pr-5 py-4 space-y-2 text-sm text-slate-700 bg-white border border-slate-200 rounded-lg"></ol>
         </section>
         <section id="view-photo" class="view-section hidden space-y-4 fade-in"></section>
+        <section id="view-profile" class="view-section hidden space-y-4 fade-in"></section>
     </main>
 
     <!-- ======================= ПІДВАЛ ======================= -->
@@ -2328,6 +2330,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             else if (state.currentView === 'moderation') renderModerationView();
             else if (state.currentView === 'rules') renderRulesView();
             else if (state.currentView === 'photo') renderPhotoView();
+            else if (state.currentView === 'profile') renderProfileView();
         }
 
         function renderModerationNavBadge() {
@@ -4359,6 +4362,74 @@ function renderCompanyDetailView() {
             closeModal();
             renderPhotoView();
         }
+        const PR = {
+            uk: ['Мій профіль','Редагувати профіль','Про себе','Звідки','Аватарка','Зберегти','Фотографії','Опису поки немає'],
+            ru: ['Мой профиль','Редактировать профиль','О себе','Откуда','Аватарка','Сохранить','Фотографии','Описания пока нет'],
+            en: ['My profile','Edit profile','About','From','Avatar','Save','Photos','No description yet'],
+            pl: ['Mój profil','Edytuj profil','O sobie','Skąd','Awatar','Zapisz','Zdjęcia','Brak opisu'],
+            de: ['Mein Profil','Profil bearbeiten','Über mich','Herkunft','Avatar','Speichern','Fotos','Noch keine Beschreibung']
+        };
+        function openProfile(uid) {
+            const id = uid || state.currentUser?.uid;
+            if (!id) return openAuthModal('login');
+            closeModal();
+            state.activeProfileId = id;
+            history.replaceState(null, '', location.pathname);
+            navigate('profile');
+        }
+        function openAuthorProfile(name) {
+            const u = state.users.find(x => x.uid && x.nickname === name);
+            if (u) openProfile(u.uid);
+        }
+        function renderProfileView() {
+            const box = document.getElementById('view-profile'), e = escapeHtml, L = PR[currentLang];
+            const u = state.users.find(x => x.uid === state.activeProfileId || x.id === state.activeProfileId);
+            if (!u) { box.innerHTML = '<p class="p-8 text-center text-slate-500">—</p>'; return; }
+            const photos = state.photos.filter(x => x.author === u.nickname && isApprovedPhoto(x));
+            const avatar = String(u.avatar || '').startsWith('data:image/') ? u.avatar : '';
+            box.innerHTML = `
+                <div class="bg-white border border-slate-200 rounded-lg p-5 flex flex-wrap gap-4 items-start">
+                    ${avatar ? `<img src="${e(avatar)}" alt="" class="w-24 h-24 rounded-full object-cover">` : '<div class="w-24 h-24 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-3xl"><i class="fa-solid fa-user"></i></div>'}
+                    <div class="flex-1 min-w-0 space-y-1 break-words">
+                        <h1 class="text-xl font-bold text-slate-900">${e(u.nickname)}</h1>
+                        ${u.from ? `<p class="text-sm text-slate-500"><i class="fa-solid fa-location-dot mr-2"></i>${e(u.from)}</p>` : ''}
+                        <p class="text-sm text-slate-700 whitespace-pre-wrap">${e(u.about || L[7])}</p>
+                        ${state.currentUser?.uid === u.uid ? `<button type="button" onclick="editProfile()" class="px-3 py-1.5 text-xs font-bold rounded-md bg-blue-700 text-white">${e(L[1])}</button>` : ''}
+                    </div>
+                </div>
+                <h2 class="text-lg font-bold text-slate-900">${e(L[6])} (${photos.length})</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">${photos.map(x => `<button type="button" onclick="openPhotoLightbox('${escapeJsArg(x.id)}')"><img src="${e(x.url)}" alt="" class="w-full h-36 object-cover rounded-lg"></button>`).join('')}</div>`;
+        }
+        function editProfile() {
+            const u = state.users.find(x => x.uid === state.currentUser?.uid) || {};
+            const L = PR[currentLang], e = escapeHtml, cls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-md';
+            openModal(L[1], `<div class="space-y-3 text-sm text-slate-700">
+                <label class="block">${e(L[4])}<input id="prAvatar" type="file" accept="image/*" class="w-full text-xs"></label>
+                <label class="block">${e(L[3])}<input id="prFrom" maxlength="80" value="${e(u.from || '')}" class="${cls}"></label>
+                <label class="block">${e(L[2])}<textarea id="prAbout" maxlength="500" rows="4" class="${cls}">${e(u.about || '')}</textarea></label>
+                <button type="button" onclick="saveProfile()" class="px-4 py-2 text-xs font-bold rounded-md bg-blue-700 text-white">${e(L[5])}</button>
+            </div>`);
+        }
+        async function saveProfile() {
+            const me = state.currentUser, col = getCompatCol('users');
+            if (!me || !col) return;
+            const data = { uid: me.uid, nickname: me.nickname, from: document.getElementById('prFrom').value.trim(), about: document.getElementById('prAbout').value.trim() };
+            const file = document.getElementById('prAvatar').files[0];
+            try {
+                if (file) {
+                    const bmp = await createImageBitmap(file);
+                    const side = Math.min(bmp.width, bmp.height);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = canvas.height = 256;
+                    canvas.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 256, 256);
+                    data.avatar = canvas.toDataURL('image/jpeg', 0.8);
+                }
+                await col.doc(me.uid).set(data, { merge: true });
+                closeModal();
+                renderProfileView();
+            } catch (err) { console.warn(err); showToast(t('err_db'), true); }
+        }
+
         const social = { id: null, comments: [], likes: [], stop: [] };
         let linkedPhoto = location.hash.startsWith('#photo-') ? location.hash.slice(7) : null;
 
@@ -4446,7 +4517,7 @@ function renderCompanyDetailView() {
                 <div class="bg-slate-900 rounded-lg overflow-hidden">
                     <img src="${e(p.url)}" alt="${e(p.location || t('word_photo'))}" class="w-full max-h-[75vh] object-contain">
                     <div class="p-4 flex flex-wrap items-center justify-between gap-3 text-sm text-white">
-                        <span><i class="fa-regular fa-user mr-2"></i><b>${e(p.author || '—')}</b> · ${e(p.date || '')}</span>
+                        <span><i class="fa-regular fa-user mr-2"></i><button type="button" onclick="openAuthorProfile('${escapeJsArg(p.author)}')" class="font-bold underline">${e(p.author || '—')}</button> · ${e(p.date || '')}</span>
                         <button type="button" onclick="toggleLike()" class="px-4 py-2 rounded-lg border border-slate-600 ${liked ? 'text-rose-400' : ''}"><i class="fa-${liked ? 'solid' : 'regular'} fa-heart mr-2"></i>${social.likes.length}</button>
                         <span><i class="fa-solid fa-location-dot mr-2"></i><b>${e(city?.title || '')}</b>${p.location ? ', ' + e(p.location) : ''}</span>
                     </div>
@@ -4468,7 +4539,7 @@ function renderCompanyDetailView() {
                     </div>
                     <div class="md:col-span-2 space-y-3">
                         <h2 class="text-xl font-bold text-slate-900">${e(L[0])} <span class="px-2 rounded border border-slate-300">${social.comments.length}</span></h2>
-                        ${[...social.comments].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(c => `<div class="bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-700 break-words"><b>${e(c.author)}</b> <span class="text-xs text-slate-400">${e(c.createdAt.slice(0, 10))}</span>${u && (u.uid === c.uid || u.role === 'admin') ? `<button type="button" onclick="deleteComment('${escapeJsArg(c.id)}')" class="float-right text-rose-600"><i class="fa-solid fa-trash"></i></button>` : ''}<p class="whitespace-pre-wrap">${e(c.text)}</p></div>`).join('')}
+                        ${[...social.comments].sort((a, b) => a.createdAt.localeCompare(b.createdAt)).map(c => `<div class="bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-700 break-words"><button type="button" onclick="openProfile('${escapeJsArg(c.uid)}')" class="font-bold underline">${e(c.author)}</button> <span class="text-xs text-slate-400">${e(c.createdAt.slice(0, 10))}</span>${u && (u.uid === c.uid || u.role === 'admin') ? `<button type="button" onclick="deleteComment('${escapeJsArg(c.id)}')" class="float-right text-rose-600"><i class="fa-solid fa-trash"></i></button>` : ''}<p class="whitespace-pre-wrap">${e(c.text)}</p></div>`).join('')}
                         ${u ? `<label class="block font-semibold text-slate-700">${e(L[1])}</label>
                         <textarea id="commentText" maxlength="1000" rows="4" placeholder="${e(L[2])}" class="w-full p-3 text-sm rounded-lg border border-slate-300"></textarea>
                         <button type="button" onclick="sendComment()" class="px-5 py-2 text-sm font-bold rounded-md bg-blue-700 text-white">${e(L[3])}</button>` : `<button type="button" onclick="openAuthModal('login')" class="text-sm text-blue-700 underline">${e(L[10])}</button>`}
@@ -4744,6 +4815,10 @@ function renderCompanyDetailView() {
             toggleTheme,
             toggleLike,
             editRoute,
+            openProfile,
+            openAuthorProfile,
+            editProfile,
+            saveProfile,
             savePhotoRoute,
             openRoute,
             saveRoute,
