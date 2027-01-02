@@ -4471,7 +4471,7 @@ function renderCompanyDetailView() {
         async function saveProfile() {
             const me = state.currentUser, col = getCompatCol('users');
             if (!me || !col) return;
-            const data = { uid: me.uid, nickname: me.nickname, from: document.getElementById('prFrom').value.trim(), about: document.getElementById('prAbout').value.trim() };
+            const data = { uid: me.uid, nickname: me.nickname, email: firebase.firestore.FieldValue.delete(), from: document.getElementById('prFrom').value.trim(), about: document.getElementById('prAbout').value.trim() };
             const file = document.getElementById('prAvatar').files[0];
             try {
                 if (file) {
