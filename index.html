@@ -3466,6 +3466,16 @@ function toggleCompanyFavorite(companyId) {
     renderCompanyDetailView();
 }
 
+// підприємство разом з усіма підрозділами (будь-якої глибини)
+function companyUnits(co) {
+    const units = [co];
+    for (const u of units) units.push(...state.companies.filter(c => c.parentId === u.id && !units.includes(c)));
+    return units;
+}
+function vehiclesOfUnits(units) {
+    return state.vehicles.filter(v => units.some(u => v.companyId === u.id || (!v.companyId && v.cityId === u.cityId && (v.depot || '').toLowerCase() === (u.name || '').toLowerCase())));
+}
+
 function renderCompanyDetailView() {
     const co = (state.companies || []).find(c => c.id === state.activeCompanyId);
     if (!co) {
@@ -3476,7 +3486,7 @@ function renderCompanyDetailView() {
     const canEdit = isLocalEditorOfCity(co.cityId);
     const favs = safeGetLocal('rbxtrans_fav_companies', []);
     const isFav = favs.includes(co.id);
-    const allVehicles = state.vehicles.filter(v => v.companyId === co.id || (!v.companyId && v.cityId === co.cityId && (v.depot || '').toLowerCase() === (co.name || '').toLowerCase()));
+    const allVehicles = vehiclesOfUnits(companyUnits(co));
     const workingCount = allVehicles.filter(v => v.status === 'working' || v.status === 'new').length;
     const balanceCount = allVehicles.length;
     const q = state.companySearchQuery || '';
@@ -3645,7 +3655,7 @@ function renderCompanyDetailView() {
                                 </thead>
                                 <tbody class="divide-y divide-slate-100">
                                     ${divs.map(d => {
-                                        const dVehs = state.vehicles.filter(v => v.companyId === d.id);
+                                        const dVehs = vehiclesOfUnits(companyUnits(d));
                                         const dWork = dVehs.filter(v => v.status === 'working' || v.status === 'new').length;
                                         const dRoutes = (d.routesActive || 'yes') === 'yes';
                                         return `
@@ -4608,8 +4618,8 @@ function renderCompanyDetailView() {
             const card = document.querySelector('#companyDetailContent .rounded-xl');
             if (!co || !card) return;
             const L = FL[currentLang], e = escapeHtml;
-            const units = [co, ...(fleet.hideSubs ? [] : state.companies.filter(c => c.parentId === co.id))];
-            const all = state.vehicles.filter(v => units.some(u => v.companyId === u.id || (!v.companyId && v.cityId === u.cityId && (v.depot || '').toLowerCase() === (u.name || '').toLowerCase())));
+            const units = fleet.hideSubs ? [co] : companyUnits(co);
+            const all = vehiclesOfUnits(units);
             const list = all.filter(v => (!fleet.type || v.vehicleType === fleet.type) && (!fleet.status || v.status === fleet.status)
                 && (!fleet.purpose || v.purpose === fleet.purpose) && (!fleet.present || !['scrapped', 'missing'].includes(v.status)));
             const year = v => String(v.builtDate || '').match(/(19|20)\d\d/)?.[0] || '—';
