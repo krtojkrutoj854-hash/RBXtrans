@@ -2979,7 +2979,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         // --------------------------------------------------------
         function renderFleetBadge(fleetNumber, statusId, fallbackPlate = '') {
             const st = STATUS_MAP[statusId] || STATUS_MAP.unknown;
-            const raw = (fleetNumber && String(fleetNumber).trim()) ? String(fleetNumber).trim() : '';
+            const raw = String(fleetNumber || '').trim() || String(fallbackPlate || '').trim();
             if (!raw) return '';
             return `<span class="fleet-badge" style="border-color:${st.border}; color:${st.text};">${escapeHtml(raw)}</span>`;
         }
@@ -3204,7 +3204,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('lbl_v_type'))}</label>
-                            <input id="vType" type="text" value="${v ? escapeHtml(v.vehicleType || '') : ''}" placeholder="Bus / Trolleybus / Tram" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
+                            <select id="vType" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white">${typeOptions(v ? v.vehicleType : '')}</select>
                         </div>
 
                         <div>
@@ -3736,7 +3736,7 @@ function renderCompanyDetailView() {
                                     ${v.fleetNumber ? `<span class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md border-2 border-slate-600 bg-white text-xl font-extrabold text-slate-800 shadow-xs tracking-wide" style="border-color:${st.border}; color:${st.text};">
                                         ${escapeHtml(v.fleetNumber)}
                                     </span>` : ''}
-                                    ${v.plate ? `<span class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md border-2 border-slate-600 bg-white text-xl font-extrabold text-slate-800 shadow-xs tracking-wide font-mono">${escapeHtml(v.plate)}</span>` : ''}
+                                    ${v.plate ? `<span class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-md border-2 border-slate-600 bg-white text-xl font-extrabold text-slate-800 shadow-xs tracking-wide font-mono" style="border-color:${st.border}; color:${st.text};">${escapeHtml(v.plate)}</span>` : ''}
                                 </div>
                                 <div class="leading-tight">
                                     <div class="text-lg font-bold text-slate-900">${escapeHtml(v.model || '—')}</div>
@@ -3789,7 +3789,7 @@ function renderCompanyDetailView() {
                                     </td>
                                     <td class="px-4 py-3 text-slate-700">${co ? `<button type="button" onclick="navigate('companyDetail', '${safeCid}')" class="text-blue-700 hover:underline font-medium">${escapeHtml(co.name)}</button>` : escapeHtml(v.depot || '—')}</td>
                                     <td class="px-4 py-3">${renderFleetBadge(v.fleetNumber, v.status)}</td>
-                                    <td class="px-4 py-3">${v.plate ? `<span class="inline-block px-2 py-0.5 border border-slate-500 rounded font-mono font-bold text-slate-800 bg-white">${escapeHtml(v.plate)}</span>` : '—'}</td>
+                                    <td class="px-4 py-3">${v.plate ? `<span class="inline-block px-2 py-0.5 border border-slate-500 rounded font-mono font-bold text-slate-800 bg-white" style="border-color:${(STATUS_MAP[v.status] || STATUS_MAP.unknown).border}; color:${(STATUS_MAP[v.status] || STATUS_MAP.unknown).text};">${escapeHtml(v.plate)}</span>` : '—'}</td>
                                     <td class="px-4 py-3 text-slate-700 whitespace-nowrap">${escapeHtml(v.dateFrom || '—')}</td>
                                     <td class="px-4 py-3 text-slate-400 whitespace-nowrap">—</td>
                                     <td class="px-4 py-3 text-slate-700">${escapeHtml(v.notes || '')}</td>
@@ -4011,6 +4011,21 @@ function renderCompanyDetailView() {
             } catch (err) { console.warn(err); showToast(t('err_db'), true); }
         }
 
+        const TYPES = { uk: ['Тип транспорту', 'Автобус', 'Тролейбус', 'Трамвай'], ru: ['Тип транспорта', 'Автобус', 'Троллейбус', 'Трамвай'], en: ['Vehicle type', 'Bus', 'Trolleybus', 'Tram'], pl: ['Typ pojazdu', 'Autobus', 'Trolejbus', 'Tramwaj'], de: ['Fahrzeugtyp', 'Bus', 'O-Bus', 'Straßenbahn'] };
+        function typeOptions(current) {
+            const known = ['Bus', 'Trolleybus', 'Tram'];
+            const list = known.map((v, i) => [v, TYPES[currentLang][i + 1]]);
+            if (current && !known.includes(current)) list.push([current, current]);
+            return '<option value="">—</option>' + list.map(([v, l]) => `<option value="${escapeHtml(v)}" ${v === current ? 'selected' : ''}>${escapeHtml(l)}</option>`).join('');
+        }
+        // вибір моделі у формі ТЗ підставляє її тип
+        document.addEventListener('change', ev => {
+            if (ev.target.id !== 'vModelSelect') return;
+            const type = state.models.find(m => m.name === ev.target.value)?.vehicleType;
+            const sel = document.getElementById('vType');
+            if (type && sel) sel.value = type;
+        });
+
         function openAddManufacturerModal() {
             if (!mayAddMfr()) return;
             openModal(t('modal_add_mfr'), `
@@ -4086,6 +4101,7 @@ function renderCompanyDetailView() {
                             ${(state.manufacturers || []).map(mf => `<option value="${escapeHtml(mf.name)}">${escapeHtml(mf.name)}</option>`).join('')}
                         </select>
                     </div>
+                    <label class="block text-xs font-semibold text-slate-600">${escapeHtml(TYPES[currentLang][0])}<select id="newModelType" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md bg-white">${typeOptions('')}</select></label>
                     <div class="flex justify-end gap-2">
                         <button type="button" onclick="closeModal()" class="px-4 py-2 text-xs font-semibold rounded-md border border-slate-300">${escapeHtml(t('btn_cancel'))}</button>
                         <button type="submit" class="px-4 py-2 text-xs font-bold rounded-md bg-blue-700 text-white">${escapeHtml(t('btn_add'))}</button>
@@ -4104,7 +4120,7 @@ function renderCompanyDetailView() {
                 showToast(t('toast_model_exists'), true);
                 return;
             }
-            await dbCreate('models', { name, parentId, manufacturer, manufacturer2: document.getElementById('newModelMfr2Input').value, createdAt: new Date().toISOString() });
+            await dbCreate('models', { name, parentId, manufacturer, manufacturer2: document.getElementById('newModelMfr2Input').value, vehicleType: document.getElementById('newModelType').value, createdAt: new Date().toISOString() });
             closeModal();
             showToast(`${t('toast_model_added')}: ${name}`);
         }
@@ -4306,6 +4322,7 @@ function renderCompanyDetailView() {
                     <label class="block">${e(t('label_model_name'))}<input id="editModelName" required value="${e(m.name)}" class="${cls}"></label>
                     <label class="block">${e(t('lbl_v_manufacturer'))}<select id="editModelMfr" class="${cls}"><option value="">—</option>${makers.map(n => option(n, n, m.manufacturer)).join('')}</select></label>
                     <label class="block">${e(t('lbl_v_manufacturer'))} 2<select id="editModelMfr2" class="${cls}"><option value="">—</option>${makers.map(n => option(n, n, m.manufacturer2)).join('')}</select></label>
+                    <label class="block">${e(TYPES[currentLang][0])}<select id="editModelType" class="${cls}">${typeOptions(m.vehicleType)}</select></label>
                     <label class="block">${e(t('label_parent_model'))}<select id="editModelParent" class="${cls}"><option value="">${e(t('opt_no_parent_model'))}</option>${parents.map(x => option(x.id, x.name, m.parentId)).join('')}</select></label>
                     <div class="flex justify-end gap-2">
                         <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-md border border-slate-300">${e(t('btn_cancel'))}</button>
@@ -4333,7 +4350,7 @@ function renderCompanyDetailView() {
                 if (manufacturer2 !== (m.manufacturer2 || '') && (!v.manufacturer2 || v.manufacturer2 === m.manufacturer2)) patch.manufacturer2 = manufacturer2;
                 return { id: v.id, patch };
             }).filter(x => Object.keys(x.patch).length);
-            const writes = [{ ref: getCompatCol('models').doc(id), patch: { name, manufacturer, manufacturer2, parentId } },
+            const writes = [{ ref: getCompatCol('models').doc(id), patch: { name, manufacturer, manufacturer2, parentId, vehicleType: document.getElementById('editModelType').value } },
                 ...changes.map(x => ({ ref: getCompatCol('vehicles').doc(x.id), patch: x.patch }))];
             const button = ev.submitter;
             button.disabled = true;
