@@ -463,7 +463,7 @@
                 ph_photo_loc: 'Проспект Соборний',
                 label_photo_date: 'Дата зйомки',
                 toast_login_upload: 'Увійдіть в акаунт для завантаження фото',
-                toast_photo_need_src: 'Вкажіть URL зображення або оберіть файл',
+                toast_photo_need_src: 'Виберіть фото (JPG або PNG)',
                 toast_photo_added: 'Фотографію додано!',
                 toast_photo_deleted: 'Фото видалено',
                 lb_place: 'Місце:',
@@ -837,7 +837,7 @@ div_subdesc_ph: 'Короткий опис підрозділу / автокол
                 ph_photo_loc: 'Проспект Соборный',
                 label_photo_date: 'Дата съёмки',
                 toast_login_upload: 'Войдите в аккаунт для загрузки фото',
-                toast_photo_need_src: 'Укажите URL изображения или выберите файл',
+                toast_photo_need_src: 'Выберите фото (JPG или PNG)',
                 toast_photo_added: 'Фотография добавлена!',
                 toast_photo_deleted: 'Фото удалено',
                 lb_place: 'Место:',
@@ -1087,7 +1087,7 @@ vd_no_fleet: 'б/н'
                 ph_photo_loc: 'Sobornyi Avenue',
                 label_photo_date: 'Date taken',
                 toast_login_upload: 'Sign in to upload photos',
-                toast_photo_need_src: 'Enter an image URL or choose a file',
+                toast_photo_need_src: 'Choose a photo (JPG or PNG)',
                 toast_photo_added: 'Photo added!',
                 toast_photo_deleted: 'Photo deleted',
                 lb_place: 'Location:',
@@ -1386,7 +1386,7 @@ div_subdesc_ph: 'Short description of division / column...'
                 ph_photo_loc: 'Aleja Soborna',
                 label_photo_date: 'Data zdjęcia',
                 toast_login_upload: 'Zaloguj się, aby dodać zdjęcie',
-                toast_photo_need_src: 'Podaj URL obrazka lub wybierz plik',
+                toast_photo_need_src: 'Wybierz zdjęcie (JPG lub PNG)',
                 toast_photo_added: 'Zdjęcie dodane!',
                 toast_photo_deleted: 'Zdjęcie usunięte',
                 lb_place: 'Miejsce:',
@@ -1685,7 +1685,7 @@ div_subdesc_ph: 'Krótki opis jednostki / kolumny...'
                 ph_photo_loc: 'Sobornyi-Allee',
                 label_photo_date: 'Aufnahmedatum',
                 toast_login_upload: 'Bitte anmelden, um Fotos hochzuladen',
-                toast_photo_need_src: 'Bild-URL eingeben oder Datei auswählen',
+                toast_photo_need_src: 'Wählen Sie ein Foto (JPG oder PNG)',
                 toast_photo_added: 'Foto hinzugefügt!',
                 toast_photo_deleted: 'Foto gelöscht',
                 lb_place: 'Ort:',
@@ -4132,13 +4132,10 @@ function renderCompanyDetailView() {
                             </select>
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_photo_url'))}</label>
-                        <input id="pUrl" type="url" placeholder="https://..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
-                    </div>
+                    
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_photo_file'))}</label>
-                        <input id="pFile" type="file" accept="image/*" class="w-full text-xs text-slate-600">
+                        <input id="pFile" type="file" accept="image/*" required class="w-full text-xs text-slate-600">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
@@ -4181,7 +4178,14 @@ function renderCompanyDetailView() {
                         canvas.height = Math.round(img.height * scale);
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.8));
+                        let q = 0.8;
+                        let out = canvas.toDataURL('image/jpeg', q);
+                        // документ Firestore вмещает не больше 1 МБ
+                        while (out.length > 900000 && q > 0.3) {
+                            q -= 0.1;
+                            out = canvas.toDataURL('image/jpeg', q);
+                        }
+                        resolve(out);
                     };
                     img.onerror = reject;
                     img.src = ev.target.result;
@@ -4193,17 +4197,12 @@ function renderCompanyDetailView() {
 
         async function handlePhotoSubmit(e) {
             e.preventDefault();
-            const urlInput = document.getElementById('pUrl').value.trim();
-            const fileInput = document.getElementById('pFile').files[0];
-
-            let finalUrl = urlInput;
-            if (!finalUrl && fileInput) {
-                try {
-                    finalUrl = await compressImageToDataUrl(fileInput);
-                } catch (err) {
-                    showToast(t('toast_photo_need_src'), true);
-                    return;
-                }
+            const file = document.getElementById('pFile').files[0];
+            let finalUrl = '';
+            try {
+                if (file) finalUrl = await compressImageToDataUrl(file);
+            } catch (err) {
+                console.warn(err);
             }
             if (!finalUrl) {
                 showToast(t('toast_photo_need_src'), true);
