@@ -4821,6 +4821,21 @@ function renderCompanyDetailView() {
         // --------------------------------------------------------
         // 15. МОДАЛЬНЕ ВІКНО
         // --------------------------------------------------------
+        // списки предприятий показывают только выбранный город
+        function filterCompanyLists() {
+            for (const [citySel, listSel] of [['vCityId', 'vCompanyId'], ['cCityId', 'cParentId']]) {
+                const city = document.getElementById(citySel), list = document.getElementById(listSel);
+                if (!city || !list || list.tagName !== 'SELECT') continue;
+                list.allOptions ||= [...list.options];
+                const current = list.value;
+                list.replaceChildren(...list.allOptions.filter(o => !o.value || state.companies.find(c => c.id === o.value)?.cityId === city.value));
+                list.value = [...list.options].some(o => o.value === current) ? current : '';
+            }
+        }
+        document.addEventListener('change', ev => {
+            if (ev.target.id === 'vCityId' || ev.target.id === 'cCityId') filterCompanyLists();
+        });
+
         function openModal(title, bodyHtml, maxWidthClass = 'max-w-lg') {
             const overlay = document.getElementById('modalOverlay');
             const box = document.getElementById('modalBox');
@@ -4829,6 +4844,7 @@ function renderCompanyDetailView() {
             box.className = `bg-white rounded-lg border border-slate-200 shadow-xl w-full ${maxWidthClass} max-h-[90vh] flex flex-col overflow-hidden`;
             overlay.classList.remove('hidden');
             overlay.classList.add('flex');
+            filterCompanyLists();
         }
 
         function closeModal() {
