@@ -3475,6 +3475,7 @@ function renderCompanyDetailView() {
         </div>
     `;
     renderCompanyRoutes();
+    renderCompanyFleet();
 }
         
 
@@ -3661,7 +3662,7 @@ function renderCompanyDetailView() {
                 <button type="button" onclick="openSuggestModelModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-amber-400 hover:bg-amber-500 text-slate-900 border border-amber-500/40 transition-colors">
                     <i class="fa-solid fa-lightbulb mr-1"></i>${escapeHtml(t('btn_suggest_model'))}
                 </button>
-                ${isAdmin() ? `
+                ${mayAddMfr() ? `
                     <button type="button" onclick="openAddManufacturerModal()" class="px-3.5 py-2 text-xs font-bold rounded-md bg-emerald-600 hover:bg-emerald-700 text-white">
                         <i class="fa-solid fa-industry mr-1"></i>${escapeHtml(t('btn_add_mfr'))}
                     </button>
@@ -3698,56 +3699,24 @@ function renderCompanyDetailView() {
             const orphanSubs = state.models.filter(m => m.parentId && !state.models.some(p => p.id === m.parentId));
             const roots = [...parents, ...orphanSubs];
 
-            const getSubCount = (m) => {
-                const subs = state.models.filter(s => s.parentId === m.id);
-                let total = state.vehicles.filter(v => v.model === m.name).length;
-                subs.forEach(s => { total += state.vehicles.filter(v => v.model === s.name).length; });
-                return total;
-            };
-
-            const rows = roots.map(m => {
-                const subs = state.models.filter(s => s.parentId === m.id).sort((a,b) => (a.name||'').localeCompare(b.name||''));
+            const row = (m, depth, mfr) => {
+                const subs = childModels(m.id);
                 const isExp = expandedModelParents.has(m.id);
-                const count = getSubCount(m);
-                const safeMid = escapeJsArg(m.id);
-                const parentRow = `
-                    <tr class="hover:bg-slate-50">
-                        <td class="px-4 py-2.5 font-semibold text-slate-800">
-                            <div class="flex items-center gap-2">
-                                ${subs.length > 0
-                                    ? `<button type="button" onclick="toggleModelExpand('${safeMid}')" class="w-5 h-5 rounded hover:bg-slate-200 flex items-center justify-center text-slate-500"><i class="fa-solid fa-chevron-${isExp ? 'down' : 'right'} text-[10px]"></i></button>`
-                                    : `<span class="w-5 inline-block"></span>`
-                                }
-                                <button type="button" onclick="navigate('modelDetail', '${safeMid}')" class="text-blue-700 hover:underline font-bold">${escapeHtml(m.name)}</button>
-                                ${subs.length > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">${subs.length} ${escapeHtml(t('md_submodels'))}</span>` : ''}
-                            </div>
-                        </td>
-                        <td class="px-4 py-2.5 text-xs text-slate-500">${escapeHtml(m.manufacturer || '—')}</td>
-                        <td class="px-4 py-2.5 text-right text-slate-600 font-semibold">${count}</td>
-                        <td class="px-4 py-2.5 text-right">
-                            ${isAdmin() ? `<button type="button" onclick="deleteModel('${safeMid}')" class="p-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>` : '—'}
-                        </td>
-                    </tr>
-                `;
-                const subRows = isExp ? subs.map(s => {
-                    const sCount = state.vehicles.filter(v => v.model === s.name).length;
-                    const safeSid = escapeJsArg(s.id);
-                    return `
-                        <tr class="bg-slate-50/70 hover:bg-slate-100/70">
-                            <td class="px-4 py-2 pl-12 text-slate-700 text-xs">
-                                <span class="text-slate-400 mr-1.5">└</span>
-                                <button type="button" onclick="navigate('modelDetail', '${safeSid}')" class="text-blue-700 hover:underline font-medium">${escapeHtml(s.name)}</button>
-                            </td>
-                            <td class="px-4 py-2 text-xs text-slate-400">${escapeHtml(s.manufacturer || m.manufacturer || '—')}</td>
-                            <td class="px-4 py-2 text-right text-slate-500 text-xs">${sCount}</td>
-                            <td class="px-4 py-2 text-right">
-                                ${isAdmin() ? `<button type="button" onclick="deleteModel('${safeSid}')" class="p-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>` : '—'}
-                            </td>
-                        </tr>
-                    `;
-                }).join('') : '';
-                return parentRow + subRows;
-            }).join('');
+                const names = [m, ...modelDescendants(m.id)].map(x => x.name);
+                const count = state.vehicles.filter(v => names.includes(v.model)).length;
+                const safe = escapeJsArg(m.id), maker = m.manufacturer || mfr || '';
+                return `<tr class="${depth ? 'bg-slate-50/70' : ''} hover:bg-slate-50">
+                    <td class="px-4 py-2.5"><div class="flex items-center gap-2" style="padding-left:${depth * 24}px">
+                        ${subs.length ? `<button type="button" onclick="toggleModelExpand('${safe}')" class="w-5 h-5 rounded hover:bg-slate-200 text-slate-500"><i class="fa-solid fa-chevron-${isExp ? 'down' : 'right'} text-[10px]"></i></button>` : '<span class="w-5 inline-block"></span>'}
+                        <button type="button" onclick="navigate('modelDetail', '${safe}')" class="text-blue-700 hover:underline font-semibold">${escapeHtml(m.name)}</button>
+                        ${subs.length ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">${subs.length} ${escapeHtml(t('md_submodels'))}</span>` : ''}
+                    </div></td>
+                    <td class="px-4 py-2.5 text-xs text-slate-500">${escapeHtml(maker || '—')}</td>
+                    <td class="px-4 py-2.5 text-right text-slate-600 font-semibold">${count}</td>
+                    <td class="px-4 py-2.5 text-right">${isAdmin() ? `<button type="button" onclick="deleteModel('${safe}')" class="p-1 text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash text-xs"></i></button>` : '—'}</td>
+                </tr>` + (isExp ? subs.map(x => row(x, depth + 1, maker)).join('') : '');
+            };
+            const rows = roots.map(m => row(m, 0)).join('');
 
             el.innerHTML = mfrsHtml + `
                 <table class="w-full text-sm text-left">
@@ -3765,7 +3734,7 @@ function renderCompanyDetailView() {
         }
 
         function openAddManufacturerModal() {
-            if (!isAdmin()) return;
+            if (!mayAddMfr()) return;
             openModal(t('modal_add_mfr'), `
                 <form onsubmit="handleAddManufacturer(event)" class="space-y-4">
                     <div>
@@ -3786,7 +3755,7 @@ function renderCompanyDetailView() {
 
         async function handleAddManufacturer(e) {
             e.preventDefault();
-            if (!isAdmin()) return;
+            if (!mayAddMfr()) return;
             const name = document.getElementById('newMfrNameInput').value.trim();
             const country = document.getElementById('newMfrCountryInput').value.trim();
             if (!name) return;
@@ -3805,8 +3774,13 @@ function renderCompanyDetailView() {
             showToast(t('toast_model_deleted'));
         }
 
+        const childModels = id => state.models.filter(x => x.parentId === id).sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+        const modelDescendants = id => childModels(id).flatMap(x => [x, ...modelDescendants(x.id)]);
+        const mayAddMfr = () => isAdmin() || state.currentUser?.role === 'editor';
+
         function openAddModelModal() {
-            const parents = state.models.filter(m => !m.parentId);
+            const tree = (m, depth) => [{ m, depth }, ...childModels(m.id).flatMap(x => tree(x, depth + 1))];
+            const parents = state.models.filter(m => !m.parentId).sort((a, b) => (a.name || '').localeCompare(b.name || '')).flatMap(m => tree(m, 0));
             openModal(t('modal_add_model'), `
                 <form onsubmit="handleAddModel(event)" class="space-y-4">
                     <div>
@@ -3817,7 +3791,7 @@ function renderCompanyDetailView() {
                         <label class="block text-xs font-semibold text-slate-600 mb-1">${escapeHtml(t('label_parent_model'))}</label>
                         <select id="newModelParentInput" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:border-blue-600 outline-none">
                             <option value="">${escapeHtml(t('opt_no_parent_model'))}</option>
-                            ${parents.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}
+                            ${parents.map(({ m, depth }) => `<option value="${escapeHtml(m.id)}">${'&nbsp;&nbsp;&nbsp;'.repeat(depth)}${depth ? '└ ' : ''}${escapeHtml(m.name)}</option>`).join('')}
                         </select>
                     </div>
                     <div>
@@ -3861,7 +3835,7 @@ function renderCompanyDetailView() {
             const tab = state.modelDetailTab || 'fleet';
             const hideSubs = !!state.hideSubmodels;
             const showPreview = !!state.showModelPreviews;
-            const subModels = state.models.filter(s => s.parentId === m.id);
+            const subModels = modelDescendants(m.id);
             const targetNames = hideSubs ? [m.name] : [m.name, ...subModels.map(s => s.name)];
             const vehicles = state.vehicles.filter(v => targetNames.includes(v.model));
             const photos = getApprovedPhotos().filter(p => {
@@ -4280,6 +4254,45 @@ function renderCompanyDetailView() {
             return `<option value="">${escapeHtml(rw(16))}</option>` + (state.routes || []).filter(r => r.cityId === cityId)
                 .map(r => `<option value="${escapeHtml(r.id)}" ${r.id === selected ? 'selected' : ''}>${escapeHtml(`${r.type} ${r.number} · ${latestLeg(r).name || ''}`)}</option>`).join('');
         }
+        const FL = {
+            uk: ['Флот підприємства','Виготовлено','Тип','Всього','Номери','Всі види транспорту','Всі стани ТЗ','Всі призначення','Лише наявні','Сховати дочірні підприємства','За роками','За моделями'],
+            ru: ['Флот предприятия','Построено','Тип','Всего','Номера','Все виды транспорта','Все состояния ТС','Все назначения','Только имеющиеся','Скрыть дочерние предприятия','По годам','По моделям'],
+            en: ['Company fleet','Built','Type','Total','Numbers','All transport types','All statuses','All purposes','Present only','Hide subsidiaries','By year','By model'],
+            pl: ['Tabor przewoźnika','Rok','Typ','Razem','Numery','Wszystkie rodzaje','Wszystkie stany','Wszystkie przeznaczenia','Tylko obecne','Ukryj jednostki podległe','Wg roku','Wg modeli'],
+            de: ['Fuhrpark','Baujahr','Typ','Gesamt','Nummern','Alle Verkehrsmittel','Alle Zustände','Alle Zwecke','Nur vorhandene','Untereinheiten ausblenden','Nach Jahr','Nach Modell']
+        };
+        const fleet = { type: '', status: '', purpose: '', present: true, hideSubs: false, byModel: false };
+        function setFleet(key, value) {
+            fleet[key] = value;
+            renderCompanyDetailView();
+        }
+        function renderCompanyFleet() {
+            const co = (state.companies || []).find(c => c.id === state.activeCompanyId);
+            const card = document.querySelector('#companyDetailContent .rounded-xl');
+            if (!co || !card) return;
+            const L = FL[currentLang], e = escapeHtml;
+            const units = [co, ...(fleet.hideSubs ? [] : state.companies.filter(c => c.parentId === co.id))];
+            const all = state.vehicles.filter(v => units.some(u => v.companyId === u.id || (!v.companyId && v.cityId === u.cityId && (v.depot || '').toLowerCase() === (u.name || '').toLowerCase())));
+            const list = all.filter(v => (!fleet.type || v.vehicleType === fleet.type) && (!fleet.status || v.status === fleet.status)
+                && (!fleet.purpose || v.purpose === fleet.purpose) && (!fleet.present || !['scrapped', 'missing'].includes(v.status)));
+            const year = v => String(v.builtDate || '').match(/(19|20)\d\d/)?.[0] || '—';
+            const groups = {};
+            list.forEach(v => (groups[fleet.byModel ? `${v.model}|${year(v)}` : `${year(v)}|${v.model}`] ||= []).push(v));
+            const select = (key, label, pairs) => `<select onchange="setFleet('${key}', this.value)" class="px-2 py-1.5 text-sm border border-slate-300 rounded-md bg-white"><option value="">${e(label)}</option>${pairs.map(([val, text]) => `<option value="${e(val)}" ${fleet[key] === val ? 'selected' : ''}>${e(text)}</option>`).join('')}</select>`;
+            const unique = key => [...new Set(all.map(v => v[key]).filter(Boolean))].map(x => [x, x]);
+            const check = (key, label) => `<label class="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" ${fleet[key] ? 'checked' : ''} onchange="setFleet('${key}', this.checked)">${e(label)}</label>`;
+            const mode = (val, label) => `<button type="button" onclick="setFleet('byModel', ${val})" class="px-3 py-1.5 text-xs font-bold rounded-md border border-slate-300 ${fleet.byModel === val ? 'bg-blue-700 text-white' : 'text-slate-600'}">${e(label)}</button>`;
+            card.insertAdjacentHTML('afterend', `<div class="mt-4 p-4 bg-white border border-slate-200 rounded-xl space-y-3">
+                <h2 class="text-lg font-bold text-slate-900">${e(L[0])}</h2>
+                <div class="flex flex-wrap gap-2">${select('type', L[5], unique('vehicleType'))}${select('status', L[6], STATUSES.map(x => [x.id, getStatusLabel(x)]))}${select('purpose', L[7], unique('purpose'))}${mode(false, L[10])}${mode(true, L[11])}</div>
+                <div class="flex flex-wrap gap-4">${check('present', L[8])}${check('hideSubs', L[9])}</div>
+                <div class="overflow-x-auto"><table class="w-full text-sm text-slate-700 border border-slate-200">
+                    <tr class="bg-slate-100 text-xs">${[1, 2, 3, 4].map(i => `<th class="p-2 border border-slate-200">${e(L[i])}</th>`).join('')}</tr>
+                    ${Object.keys(groups).sort().map(k => { const g = groups[k]; return `<tr><td class="p-2 text-center font-bold border border-slate-200">${e(year(g[0]))}</td><td class="p-2 border border-slate-200">${e(g[0].model || '—')}</td><td class="p-2 text-center border border-slate-200">${g.length}</td><td class="p-2 border border-slate-200"><div class="flex flex-wrap gap-2">${g.sort((a, b) => String(a.fleetNumber).localeCompare(String(b.fleetNumber), undefined, { numeric: true })).map(v => { const st = STATUS_MAP[v.status] || STATUS_MAP.working; return `<button type="button" onclick="navigate('vehicleDetail','${escapeJsArg(v.id)}')" title="${e(getStatusLabel(st))}" class="fleet-badge px-2 py-0.5 rounded border font-mono font-bold bg-white" style="color:${st.text};border-color:${st.border}">${e(v.fleetNumber || v.plate || '—')}</button>`; }).join('')}</div></td></tr>`; }).join('')}
+                </table></div>
+            </div>`);
+        }
+
         function renderCompanyRoutes() {
             watchRoutes();
             const co = (state.companies || []).find(c => c.id === state.activeCompanyId);
@@ -4834,6 +4847,7 @@ function renderCompanyDetailView() {
             toggleTheme,
             toggleLike,
             editRoute,
+            setFleet,
             openPlace,
             openProfile,
             openAuthorProfile,
