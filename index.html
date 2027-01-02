@@ -3764,7 +3764,7 @@ function renderCompanyDetailView() {
                             <tbody class="divide-y divide-slate-100 bg-white">
                                 <tr>
                                     <td class="px-4 py-3 font-semibold text-slate-800 whitespace-nowrap">
-                                        <span class="inline-block w-4 h-2.5 rounded-[1px] bg-gradient-to-b from-blue-600 to-yellow-400 mr-1.5 align-middle"></span>
+                                        ${flagImg(state.countries.find(x => x.id === city?.countryId))}
                                         ${city ? escapeHtml(city.title) : '—'}
                                     </td>
                                     <td class="px-4 py-3 text-slate-700">${co ? `<button type="button" onclick="navigate('companyDetail', '${safeCid}')" class="text-blue-700 hover:underline font-medium">${escapeHtml(co.name)}</button>` : escapeHtml(v.depot || '—')}</td>
