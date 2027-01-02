@@ -156,6 +156,7 @@
                     <div id="citiesHeaderActions" class="flex items-center gap-2"></div>
                 </div>
             </div>
+            <div id="countryInfo" class="space-y-3"></div>
             <div id="citiesList" class="space-y-4"></div>
         </section>
 
@@ -2241,6 +2242,107 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
             } catch (err) { console.warn(err); }
         }
 
+        // --------------------------------------------------------
+        // РЕДАГУВАННЯ КРАЇНИ: назва, прапор, опис
+        // --------------------------------------------------------
+        const CF = {
+            uk: ['Редагувати країну', 'Назва країни', 'Прапор (зображення)', 'Прибрати прапор', 'Опис країни', 'Країну збережено', 'Країна з такою назвою вже є', 'Не вдалося прочитати зображення'],
+            ru: ['Редактировать страну', 'Название страны', 'Флаг (изображение)', 'Убрать флаг', 'Описание страны', 'Страна сохранена', 'Страна с таким названием уже есть', 'Не удалось прочитать изображение'],
+            en: ['Edit country', 'Country name', 'Flag (image)', 'Remove flag', 'Country description', 'Country saved', 'A country with this name already exists', 'Could not read the image'],
+            pl: ['Edytuj kraj', 'Nazwa kraju', 'Flaga (obraz)', 'Usuń flagę', 'Opis kraju', 'Kraj zapisany', 'Kraj o tej nazwie już istnieje', 'Nie udało się odczytać obrazu'],
+            de: ['Land bearbeiten', 'Ländername', 'Flagge (Bild)', 'Flagge entfernen', 'Beschreibung des Landes', 'Land gespeichert', 'Ein Land mit diesem Namen existiert bereits', 'Bild konnte nicht gelesen werden']
+        };
+        const mayEditCountry = id => isAdmin() || myCountries().some(c => c.id === id);
+        const flagImg = c => c?.flag ? `<img src="${escapeHtml(c.flag)}" alt="" class="inline-block h-3.5 w-auto max-w-[28px] object-contain border border-slate-200">` : '';
+
+        function renderCountryInfo(selectedName) {
+            const list = selectedName
+                ? state.countries.filter(c => (c.name || '').trim() === selectedName)
+                : (isAdmin() ? [] : myCountries());
+            document.getElementById('countryInfo').innerHTML = list.map(c => `
+                <div class="bg-white border border-slate-200 rounded-lg p-4 flex flex-wrap items-start gap-4">
+                    ${c.flag ? `<img src="${escapeHtml(c.flag)}" alt="" class="w-20 h-auto max-h-16 object-contain border border-slate-200">` : ''}
+                    <div class="flex-1 min-w-[180px]">
+                        <h2 class="text-lg font-bold text-slate-900">${escapeHtml(c.name)}</h2>
+                        <p class="text-sm text-slate-600 whitespace-pre-line">${escapeHtml(c.description || t('desc_missing'))}</p>
+                    </div>
+                    ${mayEditCountry(c.id) ? `<button type="button" onclick="openCountryModal('${escapeJsArg(c.id)}')" class="px-3 py-1.5 text-xs font-bold rounded-md border border-slate-300 text-slate-700"><i class="fa-solid fa-pen mr-1"></i>${escapeHtml(CF[currentLang][0])}</button>` : ''}
+                </div>`).join('');
+        }
+
+        function openCountryModal(countryId) {
+            const c = state.countries.find(x => x.id === countryId);
+            if (!c || !mayEditCountry(countryId)) return;
+            const L = CF[currentLang], e = escapeHtml, cls = 'w-full px-3 py-2 text-sm border border-slate-300 rounded-md';
+            openModal(L[0], `
+                <form onsubmit="handleCountrySubmit(event, '${escapeJsArg(c.id)}')" class="space-y-3 text-xs font-semibold text-slate-600">
+                    <label class="block">${e(L[1])}<input id="countryName" required maxlength="80" value="${e(c.name)}" class="${cls}"></label>
+                    ${c.flag ? `<img src="${e(c.flag)}" alt="" class="h-12 border border-slate-200"><label class="flex items-center gap-2"><input type="checkbox" id="countryFlagRemove">${e(L[3])}</label>` : ''}
+                    <label class="block">${e(L[2])}<input id="countryFlag" type="file" accept="image/*" class="block w-full mt-1"></label>
+                    <label class="block">${e(L[4])}<textarea id="countryDesc" rows="5" maxlength="2000" class="${cls}">${e(c.description || '')}</textarea></label>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-md border border-slate-300">${e(t('btn_cancel'))}</button>
+                        <button type="submit" class="px-4 py-2 rounded-md bg-blue-700 text-white font-bold">${e(t('btn_save'))}</button>
+                    </div>
+                </form>`, 'max-w-md');
+        }
+
+        // PNG зберігає прозорість; 160 px достатньо для прапора
+        async function flagToDataUrl(file) {
+            const url = URL.createObjectURL(file);
+            try {
+                const img = new Image();
+                img.src = url;
+                await img.decode();
+                const w = img.naturalWidth || 160, h = img.naturalHeight || 100;
+                const k = Math.min(1, 160 / w, 160 / h);
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(w * k));
+                canvas.height = Math.max(1, Math.round(h * k));
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+                return canvas.toDataURL('image/png');
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        async function handleCountrySubmit(ev, countryId) {
+            ev.preventDefault();
+            const c = state.countries.find(x => x.id === countryId);
+            if (!c) return;
+            const button = ev.submitter;
+            const name = document.getElementById('countryName').value.trim();
+            const description = document.getElementById('countryDesc').value.trim();
+            const file = document.getElementById('countryFlag').files[0];
+            if (!name) return;
+            const lower = name.toLowerCase();
+            if (state.countries.some(x => x.id !== countryId && (x.name || '').trim().toLowerCase() === lower)) return showToast(CF[currentLang][6], true);
+
+            let flag = document.getElementById('countryFlagRemove')?.checked ? '' : (c.flag || '');
+            if (file) {
+                try { flag = await flagToDataUrl(file); } catch (err) { return showToast(CF[currentLang][7], true); }
+            }
+            const oldName = (c.name || '').trim().toLowerCase();
+            button.disabled = true;
+            try {
+                // спочатку країна: правила звіряють назву в місті з уже збереженою
+                await dbUpdate('countries', countryId, { name, flag, description });
+                for (const city of state.cities) {
+                    const linked = city.countryId === countryId;
+                    // старі міста без countryId може прив'язати лише адміністратор
+                    const legacy = isAdmin() && !city.countryId && (city.country || '').trim().toLowerCase() === oldName;
+                    if ((linked && city.country !== name) || legacy) {
+                        await dbUpdate('cities', city.id, legacy ? { countryId, country: name } : { country: name });
+                    }
+                }
+                closeModal();
+                showToast(CF[currentLang][5]);
+            } catch (err) {
+                console.warn(err);
+                button.disabled = false;
+            }
+        }
+
         function getEditorNames(city) {
             return (city.editorUids || []).map(id => state.users.find(u => u.uid === id)?.nickname).filter(Boolean);
         }
@@ -2566,6 +2668,8 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                    </div>`
                 : '';
 
+            renderCountryInfo(countrySel.value);
+
             const listEl = document.getElementById('citiesList');
             const q = state.searchQuery;
             const fCountry = countrySel.value;
@@ -2609,7 +2713,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                                         <button type="button" onclick="navigate('cityDetail', '${safeCityId}')" class="text-left group">
                                             <h2 class="text-lg font-bold text-blue-700 group-hover:underline">${escapeHtml(city.title)}</h2>
                                         </button>
-                                        ${city.country ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200"><i class="fa-solid fa-globe text-[10px] text-slate-400"></i>${escapeHtml(city.country)}${city.region ? ', ' + escapeHtml(city.region) : ''}</span>` : ''}
+                                        ${city.country ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold rounded bg-slate-100 text-slate-600 border border-slate-200">${flagImg(state.countries.find(x => x.id === city.countryId)) || '<i class="fa-solid fa-globe text-[10px] text-slate-400"></i>'}${escapeHtml(city.country)}${city.region ? ', ' + escapeHtml(city.region) : ''}</span>` : ''}
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0 text-xs text-slate-500">
                                         <span class="px-2 py-0.5 rounded bg-slate-100 font-medium">${cityVehiclesCount} ${escapeHtml(t('word_ps'))}</span>
@@ -2803,7 +2907,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                     <div class="space-y-2">
                         <div class="flex flex-wrap items-center gap-2.5">
                             <h1 class="text-2xl font-extrabold text-slate-900">${escapeHtml(city.title)}</h1>
-                            ${city.country ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded bg-slate-100 text-slate-700 border border-slate-200"><i class="fa-solid fa-globe text-[11px] text-slate-400"></i>${escapeHtml(city.country)}${city.region ? ', ' + escapeHtml(city.region) : ''}</span>` : ''}
+                            ${city.country ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 text-xs font-semibold rounded bg-slate-100 text-slate-700 border border-slate-200">${flagImg(state.countries.find(x => x.id === city.countryId)) || '<i class="fa-solid fa-globe text-[11px] text-slate-400"></i>'}${escapeHtml(city.country)}${city.region ? ', ' + escapeHtml(city.region) : ''}</span>` : ''}
                         </div>
                         <p class="text-sm text-slate-600">${escapeHtml(city.description || t('desc_missing'))}</p>
                         <div class="pt-1 text-xs flex flex-wrap items-center gap-1.5">
@@ -4955,6 +5059,8 @@ function renderCompanyDetailView() {
             toggleTheme,
             toggleLike,
             editRoute,
+            openCountryModal,
+            handleCountrySubmit,
             openCountryEditors,
             addCountry,
             toggleCountryEditor,
