@@ -2979,7 +2979,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
         // --------------------------------------------------------
         function renderFleetBadge(fleetNumber, statusId, fallbackPlate = '') {
             const st = STATUS_MAP[statusId] || STATUS_MAP.unknown;
-            const raw = String(fleetNumber || '').trim() || String(fallbackPlate || '').trim();
+            const raw = String(fleetNumber || '').trim();
             if (!raw) return '';
             return `<span class="fleet-badge" style="border-color:${st.border}; color:${st.text};">${escapeHtml(raw)}</span>`;
         }
@@ -3098,7 +3098,7 @@ div_subdesc_ph: 'Kurzbeschreibung der Abteilung...'
                                 return `
                                     <tr class="hover:bg-slate-50 transition-colors">
                                         <td class="px-4 py-2.5"><button type="button" onclick="navigate('vehicleDetail', '${safeVid}')" class="hover:opacity-80 transition-opacity focus:outline-none">${renderFleetBadge(v.fleetNumber, v.status, v.plate)}</button></td>
-                                        <td class="px-4 py-2.5 text-xs font-mono text-slate-600">${v.plate ? `<button type="button" onclick="navigate('vehicleDetail', '${safeVid}')" class="px-1.5 py-0.5 rounded border border-slate-300 bg-white hover:border-blue-500 hover:text-blue-700 font-bold transition-colors">${escapeHtml(v.plate)}</button>` : '—'}</td>
+                                        <td class="px-4 py-2.5 text-xs font-mono text-slate-600">${v.plate ? `<button type="button" onclick="navigate('vehicleDetail', '${safeVid}')" class="px-1.5 py-0.5 rounded border border-slate-300 bg-white hover:border-blue-500 hover:text-blue-700 font-bold transition-colors" style="border-color:${(STATUS_MAP[v.status] || STATUS_MAP.unknown).border}; color:${(STATUS_MAP[v.status] || STATUS_MAP.unknown).text};">${escapeHtml(v.plate)}</button>` : '—'}</td>
                                         <td class="px-4 py-2.5 font-medium text-slate-900">${escapeHtml(v.model || '—')}</td>
                                         ${showCityCol ? `<td class="px-4 py-2.5">
                                             ${city ? `<button type="button" onclick="navigate('cityDetail', '${escapeJsArg(city.id)}')" class="text-blue-700 hover:underline font-medium">${escapeHtml(city.title)}</button>` : '—'}
